@@ -6,6 +6,8 @@
 
 | 来源 | 许可 | 我们怎么用 | 义务 |
 |---|---|---|---|
+| `atx/fenykl` | MIT | 同机型 loader/插件模型与恢复边界；本机已做 hello 验证，未分发其代码/二进制 | 保留 MIT 版权声明；不打包 loader/插件 BIN |
+| `Jakob-zett/olympus-film-recipes-lab` | 根 LICENSE 未确认；相关文件标 SPDX MIT | 同机型 1.4 的 12 record/recipe 静态结论；未复制代码/LUT/配方 | 使用前向上游确认根许可；本仓库只保留事实摘要 |
 | `flatpanda/om-emu` | MIT | 早期用作仿真器底座（fork + Windows 路径修补） | 保留原作者版权声明；MIT 全文见 `LICENSES/MIT.txt`；改动处注明来源 |
 | `fishcu/oly_fw_analysis` | Apache-2.0 | 读其文档、参考分析流程；`tools/oly_container.py` 衍生自其容器工具 | 保留 NOTICE 与 Apache-2.0 全文（`LICENSES/Apache-2.0.txt`）；**不复制正文**，只留链接与摘要 |
 | `cakelesscoder/caduceus-ep7`（参考版本 v0.34a） | Apache-2.0 | 读其文档、参考发布纪律与补丁预检块设计 | 同上；`docs/refs/caduceus-e-p7.md` 属摘要，已抽查引用比例 |

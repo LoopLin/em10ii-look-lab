@@ -35,6 +35,19 @@
 >
 > 详细说明见 `docs/releases/2026-11-26.md` 与 `research/11-hsl-standard-2026-11-26.md`。
 
+> ### 2026-12-01 研究快照
+>
+> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
+>
+> - **HSL 标准档 per-mode：冻结。** 2026-11-30 用户决定停止 HSL/G 系列；四档常驻 HSL、A1b slot0、APP1/close 注入都未进入发行。
+> - **A1b slot0 判负（真机）：** 只把 Vivid 52B 块的 slot0 指向 Muted 表，Vivid JPEG 仍是 Vivid，未变成 Muted。标准 JPEG 不消费 `CtxB+0x10` 的 slot0；加载器供表也救不了这个入口。
+> - **Fenykl loader 已验证（真机）：** 同机型 1.4 loader 可安装、正常开机；卡根 `FENYKL.BIN` 能运行，hello 插件写出 `FENYKL.LOG`；`FENYKL.TST` 一次性执行。loader/插件 BIN 不随发行物发布。
+> - **标准 Muted 表入口成立（真机）：** `0x60600CF8`（sRGB）/`0x60600D2C`（AdobeRGB）在 Muted 路径被读取；用插件复制 3088B 表并改 record 后，真机 JPEG 出现局部灰块，证明标准 Muted JPEG 会消费这个指针。
+> - **record 映射未闭环：** 12 个 28B record 不是 12 个独立可视色区；record 0/1 与相邻 LUT transfer 重叠，record 11 几何全 0。`mutedswap2` 的“全 S −256”只让部分色块变灰，不能据此写 recipe。
+> - **下一步：** 只做离线 record 映射（单 record/单轴、避开 0/1/11），不把“改表有效”误写成“12 色可控”；不再刷机。
+>
+> 详细说明见 `docs/releases/2026-12-01.md`、`research/14-fenykl-loader-2026-12-01.md`。
+
 > ### 2026-11-29 研究快照
 >
 > **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
