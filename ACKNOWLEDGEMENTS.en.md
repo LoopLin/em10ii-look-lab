@@ -97,6 +97,26 @@ This project builds on the work of several public reverse-engineering, emulation
 - What we did not take: HLE lab JPEGs were never treated as EXIF/ISP evidence, and zero hits were never treated as proof that a path does not exist.
 - Licence: MIT; the simulator fork and Windows path fix retain the original copyright and licence.
 
+## Style-fitting references (2026-12-02, local only)
+
+### Fujifilm look cubes (`abpy/FujifilmCameraProfiles`)
+
+- Repository: <https://github.com/abpy/FujifilmCameraProfiles>
+- What we used: the **look tendencies** of 11 32³ `.cube` files (saturation, mid-tone slope, warmth) as local fitting targets.
+- What we did not take: no `.cube` is present in this repository, and none of their values ship with this release.
+- Licence: the repository has **no LICENSE file**; its README states the base is Adobe Camera Raw camera-matching profiles, so the files may be Adobe derivatives — treated as non-redistributable.
+
+### Kodak Hald CLUT set
+
+- What we used: the look tendencies of 9 Hald PNGs (4096² / 1728²), again as local comparison targets only.
+- What we did not take: not redistributed, and no numeric table was extracted from them.
+- Licence: **unattributed, no licence information** — treated as non-redistributable.
+
+### Relation to our output
+
+- What we publish is **our own measurement and code** (validation mean ΔE00 3.08, see `docs/color/EM102-LOOKS.md`), not the upstream files, and not enough to reconstruct them.
+- If an upstream author objects to how they are referenced here, we will remove the corresponding material.
+
 ## Data and tools
 
 ### LibRaw
