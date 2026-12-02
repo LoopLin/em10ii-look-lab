@@ -20,6 +20,15 @@
 - [`ROADMAP-longterm.md`](ROADMAP-longterm.md) —— 长期 backlog（不是已发布能力）
 - [`METHOD-efficiency.md`](METHOD-efficiency.md) —— 效率方法
 
+### 技术地图（本次新增）
+
+- [`map/README.md`](map/README.md) —— **固件地图索引**：色彩通道、成像链路、风格数据面、菜单与字符串、定位与验证方法
+- [`map/MAP-COLOR.md`](map/MAP-COLOR.md) —— 影调曲线 / 十二色表 / 六轴 / 矩阵：地址、语义、生效条件
+- [`map/MAP-PIPELINE.md`](map/MAP-PIPELINE.md) —— 每张照片的参数块、曲线消费链、何时重建、ART 数据集
+- [`map/MAP-STYLING.md`](map/MAP-STYLING.md) —— 影调表家族、色度池、风格表结构
+- [`map/MAP-UI.md`](map/MAP-UI.md) —— 菜单记录表、字符串表、插件能做的 UI 边界
+- [`map/MAP-METHOD.md`](map/MAP-METHOD.md) —— 定位三步、验证四件套、常见坑
+
 ### 发行与维护
 
 - [`release/UPLOAD-CHECKLIST.md`](release/UPLOAD-CHECKLIST.md) —— **仓库结构与发布规则（现行）**
