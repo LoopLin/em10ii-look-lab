@@ -39,6 +39,7 @@
 >
 > **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
 >
+> - **HSL 标准档 per-mode：冻结。** 注意 2026-12-04 的补充：**12 色表本身可用**（复制→改→重指 `0x60600CF8`→换一次图片模式生效），冻结的是"per-mode 常驻 HSL"这条路，不是"12 色表完全没用"。见 §10 与 `docs/plugins/filmkit.md`。
 > - **HSL 标准档 per-mode：冻结。** 2026-11-30 用户决定停止 HSL/G 系列；四档常驻 HSL、A1b slot0、APP1/close 注入都未进入发行。
 > - **A1b slot0 判负（真机）：** 只把 Vivid 52B 块的 slot0 指向 Muted 表，Vivid JPEG 仍是 Vivid，未变成 Muted。标准 JPEG 不消费 `CtxB+0x10` 的 slot0；加载器供表也救不了这个入口。
 > - **Fenykl loader 已验证（真机）：** 同机型 1.4 loader 可安装、正常开机；卡根 `FENYKL.BIN` 能运行，hello 插件写出 `FENYKL.LOG`；`FENYKL.TST` 一次性执行。loader/插件 BIN 不随发行物发布。
@@ -258,3 +259,11 @@
 
 > `HANDOFF-S4.md`、`HANDOFF-S5.md`、`STATUS-2026-11-*`、`SUMMARY*`、`s??` 实验记录、`reports/` 均不在发行树中；它们只作工作区/git 历史，不随发行版发布。
 > 包级历史见 `docs/firmware/PACKAGES.md`（A 段结论表 + B 段流水）。
+
+## 10. 2026-12-04 插件路线：颜色通道定稿
+
+- **可写**：影调曲线（`0x605DF34E` + Portrait 五张）、色彩矩阵（三张 wb base，`N = R·B`）、六轴（四档 24 B）、弯曲门（`0x604B9F1F`）。
+- **有条件**：十二色表必须"复制→改→重指→换一次图片模式"；原地写在真机 12 张里只有 2 张生效。
+- **不可写**：每档私有的一级 tone（Muted 的抬黑压白）、ART 数据集指针、预设矩阵表 `0x605ECECA`。
+- **插件成品 `filmkit`**：菜单一行 `Film`（Original + 11 卷），33,472 B / sum `0xa37c54e7`；不随仓库发行，只记录行为与恢复方式（[`plugins/filmkit.md`](plugins/filmkit.md)）。
+- **验证**：11 卷真机 vs 模拟逐块 ΔE00 **2.3–5.7**，交叉匹配对角全胜（[`color/EM102-LOOKS.md`](color/EM102-LOOKS.md) 第 6 节）。

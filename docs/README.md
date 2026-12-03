@@ -9,8 +9,8 @@
 - [`../README.md`](../README.md) —— 项目入口、四条上机提醒、已知限制
 - [`../ACKNOWLEDGEMENTS.md`](../ACKNOWLEDGEMENTS.md) / [`../ACKNOWLEDGEMENTS.en.md`](../ACKNOWLEDGEMENTS.en.md) —— 鸣谢与方法参考（中/英）
 - [`../SAFETY.md`](../SAFETY.md) —— 适用机型、变砖风险、恢复步骤
-- [`../QUICKSTART.md`](../QUICKSTART.md) —— 五步上手
-- [`../LOOKS.md`](../LOOKS.md) —— 四款外观与适用场景
+- [`../QUICKSTART.md`](../QUICKSTART.md) —— 两条路线（卡上插件 / 固件补丁）
+- [`../LOOKS.md`](../LOOKS.md) —— **旧固件路线**的四款外观与适用场景（插件路线的 11 卷见 `color/EM102-LOOKS.md`）
 - [`../research/INDEX.md`](../research/INDEX.md) —— 研究笔记：失败与决策记录，不是教程
 
 ### 现行状态与纪律
@@ -29,11 +29,23 @@
 - [`map/MAP-UI.md`](map/MAP-UI.md) —— 菜单记录表、字符串表、插件能做的 UI 边界
 - [`map/MAP-METHOD.md`](map/MAP-METHOD.md) —— 定位三步、验证四件套、常见坑
 
+### 插件路线（2026-12-04 新增）
+
+- [`plugins/filmkit.md`](plugins/filmkit.md) —— 卡上成品包：菜单结构、写入哪些地址、风险与恢复、局限
+- [`color/EM102-LOOKS.md`](color/EM102-LOOKS.md) —— 18 卷重拟合方法、逐卷误差、四联对比图说明
+- [`color/em102-compare/`](color/em102-compare/) —— 原图 / LUT / 模拟 / 真机 四联图（11 张）
+
+### 第三方来源与合规
+
+- [`refs/PROVENANCE-AUDIT.md`](refs/PROVENANCE-AUDIT.md) —— **引用量核查**：每个来源的引文行数、许可、残余风险与处置
+- [`refs/`](refs/) —— 逐项目摘要（fenykl / Jakob / Meghnus / em10-fw / om-emu / fishcu / caduceus / LibRaw / LUT 来源）
+
 ### 发行与维护
 
 - [`release/UPLOAD-CHECKLIST.md`](release/UPLOAD-CHECKLIST.md) —— **仓库结构与发布规则（现行）**
 - [`release/RELEASE-CHECKLIST.md`](release/RELEASE-CHECKLIST.md) —— 正式包验收判据
 - [`release/PACKAGING-REPORT-2026-11-22.md`](release/PACKAGING-REPORT-2026-11-22.md) —— 2026-11-22 打包记录（历史；路径以本文为准）
+- [`releases/2026-12-04.md`](releases/2026-12-04.md) —— 最新研究快照（插件路线 / 胶片包）
 - [`releases/2026-12-01.md`](releases/2026-12-01.md) —— 最新研究快照（发行物未变）
 - [`releases/2026-11-29.md`](releases/2026-11-29.md) —— 上一版研究快照
 - [`releases/2026-11-27.md`](releases/2026-11-27.md) —— 上一版研究快照

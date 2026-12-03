@@ -9,6 +9,8 @@
 
 > **2026-11-26 研究快照**：发行物仍未变。标准档 HSL 的瓶颈已收窄为“页选择 + 拍摄帧判别”，不是“表没送到”；四槽对象设计 FAIL，A′ 结构包 boot loop，B0-P1 的 H1 只是标准 HSL 主体、不是 ART 载体。B3 只做了 P0–P3 设计，未构建。A4 状态从“未开始”改为“B3 设计完成，P0 未做”；先例 `om10mi-mods` 的 14 look 是 Picture Mode，不是 ART HSL。详细见 `docs/releases/2026-11-26.md`。
 
+> **2026-12-04 研究快照**：发行物仍未变，但**交付形态多了一条**——卡上插件 `filmkit`（11 卷、菜单选卷、不刷机，详见 `docs/plugins/filmkit.md`）。本轮把三件事从 backlog 变成"已成立"：①影调曲线按档独立（真机逐档对照）；②色彩矩阵走 `wb_base` 比值式 `N = R × B_stock` 可用；③12 色表可替换、但**写完必须换一次图片模式**才生效。仍未成立的：三通道（R/G/B）独立 tone（需固件 hook）、颗粒、ART 数据集重定向、每张照片私有配方。新增 backlog 见 `docs/DAILY-2026-12-04.md` §8。详见 `docs/releases/2026-12-04.md`。
+
 > **2026-12-01 研究快照**：发行物仍未变。HSL per-mode 路线于 2026-11-30 冻结；A1b 的 slot0 改动真机判负（标准 JPEG 不消费 `CtxB+0x10`）。同机型 fenykl loader 已验证可加载 hello 插件；标准 Muted 表入口 `0x60600CF8/0x60600D2C` 已被真机证明会进 JPEG。当前不做四档独立 HSL，不再把“改表有效”当成“12 色可控”；只保留离线 record 映射。详见 `docs/releases/2026-12-01.md` 与 `docs/STATUS.md`。
 
 > **2026-11-29 研究快照**：A4 的路线已改。APP1 元数据口、H1 参数口、标准 JPEG 消费都已真机成立；“拍摄帧 token”判死，APP1 后下一帧不是下一张（数百 LV H1）。新方向是 V/N/M/P 四档常驻 HSL 表，预览/JPEG 同一张；设计见 `docs/color/HSL-PERMODE-DESIGN.md`，先做 V 档 S0，未构建/未写卡。ARM5 的教训是“门/表/十指针必须同时合法”，不是再找一个地址。

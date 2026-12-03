@@ -1,5 +1,7 @@
 # Acknowledgements and Method References
 
+> Quotation-volume audit (per source: lines quoted, licence, residual risk): [`docs/refs/PROVENANCE-AUDIT.md`](docs/refs/PROVENANCE-AUDIT.md).
+
 This project builds on the work of several public reverse-engineering, emulation and camera-tooling projects. This page states **what we used**, **what we did not take**, and **what must not be carried across camera models**.
 
 > Principle: we borrow methods, data structures, test discipline and product patterns. We do **not** copy third-party code, firmware, LUTs, photographs or long byte excerpts. Absolute addresses are never transplanted across camera models.
