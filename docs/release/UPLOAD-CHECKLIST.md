@@ -1,251 +1,243 @@
-# 仓库结构与发布规则（v3，2026-11-24）
+# 上传前整理与风险清单（v2，2026-11-22 审计版）
 
-> 这份文件定义**发行仓库长什么样、每次怎么发**。
-> 工作区的操作规则见 `docs/HANDOFF-GITHUB.md`（工作区路径）；两边是同一套结构，不能各写各的。
->
-> v2（2026-11-22）已冻结在 git 历史；本版按 2026-11-24 重构后的实际结构重写。
-
----
-
-## 0. 一句话
-
-**发行版 = 补丁定义 + 最小工具 + 真实文档 + 研究笔记。**
-不含固件、成品 BIN、照片、商业 LUT、历史脚本；所有文档链接必须指向真实文件。
+> v1（2026-11-15）已冻结到 `docs/archive/UPLOAD-CHECKLIST-2026-11-15.md`。
+> 本版按 11-22 的工作区实况重写：目录体积、新增产物（成品包、台账、先例文档）、以及 v1 没覆盖的两类新风险（**照片里的第三方品牌**、**代码片段引用**）。
+> 本文只做**分类与合规分析**；除"发行版目录"外不移动原工作区任何文件。
 
 ---
 
-## 1. 标准仓库结构
+## 0. 一句话结论
 
-```text
-em10ii-look-lab/
-├── README.md                  项目入口、上机前四条、已知限制
-├── LICENSE                    GPL-3.0 全文
-├── NOTICE                     第三方出处与许可
-├── AI-DISCLOSURE.md           AI 参与方式、证据等级
-├── SAFETY.md                  机型/版本限定、变砖风险、恢复步骤
-├── QUICKSTART.md              五步上手
-├── LOOKS.md                   四款外观与适用场景
-├── .gitignore                 固件/照片/LUT/构建目录
-├── patches/
-│   ├── RELEASE_v1.patch       唯一发行补丁
-│   └── *.sim.json             补丁的静态校验记录（可选）
-├── tools/
-│   ├── README.md              工具入口说明（先看这个）
-│   └── 12 个正式脚本          见 §3
-├── docs/
-│   ├── README.md              唯一文档入口
-│   ├── INDEX.md               旧入口，只做跳转
-│   ├── STATUS.md              现行状态（唯一真相源）
-│   ├── WORK-LAW.md            方法红线
-│   ├── ROADMAP-longterm.md    长期 backlog（不是已发布能力）
-│   ├── METHOD-efficiency.md   效率方法
-│   ├── release/
-│   │   ├── UPLOAD-CHECKLIST.md        本文件
-│   │   ├── RELEASE-CHECKLIST.md       正式包验收判据
-│   │   └── PACKAGING-REPORT-YYYY-MM-DD.md  历史打包记录
-│   ├── releases/
-│   │   ├── README.md          发行历史索引
-│   │   └── YYYY-MM-DD.md      每次发行一个文件
-│   ├── analysis/              精选分析（只留真实文件）
-│   ├── color/                 色彩校准记录
-│   ├── firmware/              PACKAGES.md / FLASH-LOG.md
-│   ├── map/                   精选链路图
-│   ├── refs/                  先例摘要（不是原文）
-│   └── dev/                   历史开发资料（不随发行流程更新）
-├── research/
-│   ├── INDEX.md               研究笔记入口
-│   └── 01..10.md              失败与决策记录
-└── assets/                    自制测试图（色卡/ramp）
-```
+**不要在原工作区上删删减减**：在 `G:\` 旁边新建一个干净目录，只拷"可以保留"的部分，把"修改后可以保留"的改完再拷，然后在新目录里 `git init`。原工作区留作档案馆。
 
-### 1.1 根目录只放用户文档
+风险只有六类：**官方固件 / 商业 LUT / 第三方代码与文档 / 个人照片（含第三方品牌）/ 商标词 / 措辞**。前四类靠"不进仓库"解决，后两类靠"改名与改写"解决。
 
-允许：README、LICENSE、NOTICE、AI-DISCLOSURE、SAFETY、QUICKSTART、LOOKS、`.gitignore`。
-不允许：打包报告、上传清单、历史脚本清单、构建日志、临时文件。
+---
 
-### 1.2 `docs/` 的职责
+## 1. 风险矩阵（v2）
 
-| 目录 | 放什么 | 不放什么 |
+| 编号 | 风险 | 来源 | 等级 | 处理 |
+|---|---|---|---|---|
+| L1 | 分发官方固件或其镜像 | OM Digital Solutions | **高** | 不进仓库；只发 `.patch` + 构建脚本 |
+| L2 | 分发商业 LUT 或衍生 cube | FUJIFILM / Kodak | **高** | 不进仓库；只写"风格参考" |
+| L3 | 用商标做预设名/项目名 | 商标权 | 中高 | 中性名 + 指代性声明 |
+| L4 | 用 OLYMPUS / OM SYSTEM / E-M10 做项目名 | 商标权 | 中 | 项目名中性；描述性提及 + 声明 |
+| L5 | 引用 GPL-3.0 代码未按 GPL 发布 | cmdada/em10-fw | 中 | 整体 GPL-3.0（沿用 v1 决定） |
+| L6 | 引用 Apache-2.0 文档未保留 NOTICE | fishcu、caduceus | 低 | NOTICE 列清 + 注明"仅参考思路" |
+| L7 | 个人照片 / EXIF / 路径泄露 | 隐私 | 中 | 照片一律不进包 |
+| **L11（新）** | **照片里出现第三方品牌**（烟盒、饮料罐、乳品包装等） | 商标 + 肖像/产品 | **中高** | 照片不进包；文档里改用自制色卡或纯色块示意图 |
+| **L12（新）** | **文档里大段引用第三方源码**（`file:line` + 代码块） | 版权 | 中 | 只留"结论 + 链接 + 不超过 10 行的必要片段" |
+| L8 | 措辞被解读为"破解教程" | 规避技术措施类 | 中 | 中性措辞（§7.2） |
+| L9 | 刷机损坏引发索赔 | 民事 | 中 | 免责声明 + 只列已验证补丁 |
+| L10 | 平台条款 | GitHub AUP | 低 | 不涉恶意软件/DRM |
+
+> 有利事实（沿用 v1）：本机固件**没有加密**，只有混淆（逐字节取反 + 16 字节列置换），我们做的是格式解析与参数定位，不是绕过密码。
+
+---
+
+## 2. 商标
+
+规则同 v1，补充两条：
+
+1. **我们的 look 名**（Ektachrome / Elite Color / Classic Chrome / Pro Neg Hi）在发行版里一律换成中性编号：`look-01 … look-04`，文档里写"风格参考对象"，文件与菜单名不带商标词。
+2. **正文提到商标**必须有一次性声明（§7.1）；**文件名、目录名、预设名、EXIF 写死值**里一律不出现。
+
+---
+
+## 3. 版权：不进仓库的东西（按 11-22 实况更新）
+
+| 路径 | 大小（11-22 实测） | 说明 |
+|---|---:|---|
+| `stock/` | 67 MB | 官方固件本体 |
+| `S1_backup/` | 266 MB | 官方包与早期成品 |
+| `build/`（整目录） | **8.2 GB** | 全部成品 BIN、中间镜像、道具 |
+| `photos/` | **7.7 GB** | 实拍 JPG/ORF（**含第三方品牌与个人桌面**） |
+| `refs/`（整目录） | **4.1 GB** | 官方固件、商业 LUT、第三方仓库副本、实拍 |
+| `.tmp/` | **3.4 GB** | 临时镜像、工具链、克隆的第三方仓库 |
+| `analysis/*.decoded.bin` | 69 MB | 解码后的固件本体（等同于固件） |
+| `gfx-eterna-55-3d-lut-v110/` | 225 MB | 商业 LUT 包 |
+| `nohup.out`、`quit` | 小 | 运行残留，不入包 |
+
+**成品包（RELEASE_v1 等）= 官方固件 + 几 KB 补丁**，分发它等于分发固件 ⇒ 只发 `.patch`。
+
+### 3.1 补丁定义怎么写（沿用 v1，加一条）
+
+- 只保留 `offset + new + old_sha256(前 8 字节)`；应用时用哈希校验原字节；
+- **新（v2）**：`mkpatch.py` 的输出侧加"预检块"（旧字节哈希 + 长度 + 段名），让每个补丁自带完整性校验——这是 Caduceus 的做法，与机型无关。
+
+---
+
+## 4. 第三方项目（更新）
+
+| 来源 | 许可 | 我们怎么用 | 要求 |
+|---|---|---|---|
+| `flatpanda/om-emu` | MIT | fork + Windows 路径修补 | 保留版权与许可；改动处注明 |
+| `fishcu/oly_fw_analysis` | Apache-2.0 | 读文档、参考流程 | NOTICE；**不复制正文**，只链接 + 摘要 |
+| `cakelesscoder/caduceus-ep7`（读的是 v0.34a） | Apache-2.0 | 读文档、参考纪律 | 同上；`docs/refs/caduceus-e-p7.md` 属摘要，发布前抽查引用比例 |
+| `cmdada/em10-fw` | GPL-3.0 | 参考思路 | 整体 GPL-3.0；不整段拷贝 |
+| LibRaw `colordata.cpp` | LGPL-2.1/CDDL | 只取矩阵数值 | 数值是事实，注明来源 |
+| 奥林巴斯固件 / 商业 LUT | 版权 | 只分析不走私 | 用户自备；仓库不含 |
+
+**v2 新增**：`docs/refs/*.md` 是我们写的摘要，但里面用了 `file:line` 与代码片段——发布前逐份抽查：**单份引用片段总行数 ≤ 30 行**，其余改成"见上游文件 X 第 N 行"的指针。
+
+---
+
+## 5. 分类（v2 白名单/黑名单）
+
+### 5.1 不进包（黑名单，等同 v1 + 新增）
+
+`stock/`、`S1_backup/`、`build/`（除 `*.patch` / `*.json` 定义）、`photos/`、`refs/`、`.tmp/`、`gfx-eterna-55-3d-lut-v110/`、`analysis/*.decoded.bin`、`nohup.out`、`quit`、`**/__pycache__/`、`*.BIN`、`*.bin`、`*.ORF`、`*.JPG`、`*.cube`、`*.npy`
+
+### 5.2 进包（白名单）
+
+| 路径 | 说明 | 改不改 |
 |---|---|---|
-| 根 | 状态、纪律、路线、方法 | 一次性分析、日报 |
-| `release/` | 发布规则、验收判据、历史打包报告 | 用户教程 |
-| `releases/` | 按日期归档的发行说明 | 现行状态 |
-| `analysis/` | 选留的分析结论 | 全量实验记录、照片 |
-| `color/` | 色彩校准记录 | 商业 LUT |
-| `firmware/` | 包台账、刷机日志 | 成品 BIN |
-| `map/` | 链路图 | 全量反汇编 |
-| `refs/` | 先例摘要（≤30 行引用） | 第三方全文 |
-| `dev/` | 历史脚本清单等 | 现行入口 |
+| `docs/STATUS.md`、`docs/INDEX.md`、`docs/METHOD-efficiency.md`、`docs/EVIDENCE-RULES.md` | 现行权威文档 | 改：去掉 `stock/` 路径与盘符 |
+| `docs/firmware/PACKAGES.md` | 包台账（结论 + 流水） | 改：删 sha 以外的 BIN 路径 |
+| `docs/analysis/*.md` | 分析结论（含 `sd-file-api.md`、`prior-art-mapping.md`、`infra-plan.md`） | 改：hex 只留地址/长度；抽查第三方引用 |
+| `docs/refs/*.md` | 两份先例摘要 | 改：片段 ≤30 行 + 只留链接 |
+| `docs/reports/*.md` | 日报 | 改：去掉个人路径 |
+| `tools/*.py` | 构建/校验/分析工具 | **改：盘符参数化、去 `C:\Users\<user>`** |
+| `build/*.patch`、`build/*.sim.json`（仅定义类） | 补丁定义 | 改：路径相对化 |
+| `assets/` 自制测试图（色卡、ramp） | 自制 | 确认无个人内容 |
 
-### 1.3 `research/` 的职责
+### 5.3 必须改写的地方（v2 精确清单）
 
-- 十篇固定主题：M1/M1b、预览、HSL、loader、半按、门禁、N k、LOOKS、门 A、HSL 表；
-- 每篇固定结构：问题 / 原判断 / 方法 / 结果 / 被推翻 / 影响 / 证据与未证 / 相关文件；
-- 不写固件、成品 BIN、照片、个人路径、商业 LUT、第三方全文；
-- 未证推断必须标“未证”，不能写成结论。
+1. `G:\em10fw`、`H:\奥林巴斯`、`L:\DCOLYMP`、`I:\DCIM`、`J:\DCOLYMP`、`C:\Users\<user>` → 环境变量或相对路径；
+2. `J:`/`I:` 盘符硬编码 → `--card` 参数（`tools/flash_gate.py`、`tools/compare_baseline.py`、`tools/read_probe.py`）；
+3. 正文里的 `PB2xxxxx` 文件名、日期、个人设备信息 → 泛化（`<sample>.JPG`）；
+4. 商标词（文件名/预设名）→ `look-01..04`；
+5. `hex` 大段 → 地址 + 长度；
+6. "破解/解锁/绕过" → "格式解析/参数定位/校验和"。
 
 ---
 
-## 2. 什么能进、什么不能进
+## 6. 发行版目录结构（v2）
 
-### 2.1 禁止（硬）
-
-- `*.BIN` / `*.bin` / `*.decoded.bin` / `*.sim.bin`；
-- `*.ORF` / `*.JPG` / `*.jpeg` / `*.cube` / `*.npy`；
-- 官方固件、商业 LUT、实拍照片、第三方仓库副本；
-- `build/`、`stock/`、`photos/`、`refs/`、`.tmp/`、`gfx-eterna-*`；
-- 个人路径（Windows 用户目录、工作区绝对路径）、卡符、设备序列号；
-- 未验证的推断冒充结论。
-
-### 2.2 允许
-
-- `*.patch`、`*.sim.json`（纯文本定义）；
-- `tools/*.py`（只限 §3 的 12 个正式入口）；
-- `docs/**/*.md`、`research/**/*.md`、根目录用户文档；
-- `assets/` 自制色卡/ramp。
-
-### 2.3 历史脚本
-
-2026-11-24 前的 369 个脚本中，357 个历史构建/探针脚本**不随发行版**。
-需要时从 git 历史取：
-
-```bash
-git show 53f6e70:tools/build_b90.py
+```
+em10ii-look-lab/            # 中性名，不含厂商商标
+├── README.md               # 简介 + 三条已知限制 + §7.1 声明
+├── LICENSE                 # GPL-3.0 全文
+├── NOTICE                  # 第三方出处
+├── SAFETY.md               # 机型/版本限定、变砖免责、恢复步骤
+├── QUICKSTART.md           # 自备官方包 → 校验 → 打补丁 → 拷卡
+├── .gitignore
+├── patches/                # *.patch + *.sim.json（不含 BIN）
+├── tools/                  # 构建/校验/分析（盘符参数化）
+└── docs/                   # STATUS / INDEX / analysis / refs / reports / firmware/PACKAGES.md
 ```
 
-工作区 `工作区 `tools/`` 保留完整历史；不要整目录复制。
+### 6.1 `.gitignore`（v2）
+
+```
+*.BIN
+*.bin
+*.decoded.bin
+*.sim.bin
+*.ORF
+*.orf
+*.JPG
+*.jpg
+*.cube
+*.npy
+stock/
+S1_backup/
+build/
+photos/
+refs/
+.tmp/
+.tools/
+.cache/
+.dsh-progress/
+gfx-eterna-55-3d-lut-v110/
+nohup.out
+quit
+**/__pycache__/
+```
 
 ---
 
-## 3. `tools/` 正式入口（12 个）
+## 7. 声明与措辞
 
-| 文件 | 职责 |
+### 7.1 README 顶部声明（v2）
+
+```
+本项目与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，
+未获其授权或认可。文中提及的产品名仅作指代性描述。
+
+本仓库不包含任何官方固件、官方 LUT 或受版权保护的素材。
+使用者需自行从官方渠道获取固件，并自行承担全部风险。
+
+刷写第三方固件可能导致设备损坏、失去保修、数据丢失。
+本项目不提供任何形式的担保或技术支持。
+仅适用于：Olympus E-M10 Mark II，固件 E120 1400 0000 0000。
+```
+
+### 7.2 措辞（沿用 v1，补两条）
+
+| 不要写 | 改写为 |
 |---|---|
-| `mkpatch.py` | 应用 `.patch` 生成成品 |
-| `build_release.py` | 从 stock 一次组装 `RELEASE_v1`（工作区用） |
-| `verify_release.py` | 从 stock 起的逐字节白名单审计 |
-| `make_release_patch.py` | 从 stock+成品生成 `.patch` |
-| `flash_gate.py` | 写卡判定；只认 `CARD_OK sha=…` + 回读 |
-| `audit_beta_pack.py` | 容器/块/sha/钩子结构审计 |
-| `patch_check.py` | 钩点可达性/单条补丁检查 |
-| `second_verify.py` | 相对 base 的二次差异审计 |
-| `scrub_release.py` | 文档脱敏/路径改写 |
-| `gen_packages.py` | 包台账辅助 |
-| `oly_container.py` | 容器解析/编码库 |
-| `mn10300_dis.py` | MN10300 反汇编器（`patch_check` 需要） |
-
-新增工具的条件：
-
-1. 是发行流程必需，不是一次性探针；
-2. 不依赖工作区绝对路径；
-3. 依赖齐全，能 `python -m py_compile`；
-4. 在 `tools/README.md` 登记；
-5. 通过一次完整重放。
+| 破解 / 解锁 / 绕过限制 | 格式解析 / 参数定位 / 完整性校验 |
+| 一键刷机 | 补丁应用（需自备官方包） |
+| **（v2）"我们已经完美复刻"** | "四档中两档达标（V/N），两档有已知偏差（M/P 高光 +20 码）" |
+| **（v2）"支持所有 E-M10 系列"** | "仅 E-M10 II / E120 1400" |
 
 ---
 
-## 4. 每次发行的顺序
-
-### 4.1 在工作区
-
-1. 从 stock 起构建/重放，确认成品 sha；
-2. 跑工作区五道门 + 能力回归；
-3. 生成/更新 `patches/*.patch`、`*.sim.json`；
-4. 更新工作区 `STATUS.md`、`PACKAGES.md`、`research/`（如需要）；
-5. 只有用户明确说“发”/“推”才进入发行树。
-
-### 4.2 在发行树
-
-1. `git status` 必须干净或只含预期改动；
-2. 只从工作区**按白名单**同步文件，不 `cp -r`；
-3. 新日期发行说明：`docs/releases/YYYY-MM-DD.md`；
-4. 更新 `docs/releases/README.md`、根 `README.md` 的发行说明链接；
-5. 更新 `docs/STATUS.md` 的“本发行快照”段；
-6. 历史文件加 banner（“路径已重构，以 docs/README 为准”）；
-7. 跑 §5 自检；
-8. 给 diff（文件列表 + 关键 diff），等确认；
-9. commit，push。
-
-### 4.3 发行说明必须写
-
-- 发行物 sha（补丁/成品）；
-- 相对上一版改了什么、没改什么；
-- 已知限制；
-- 验证命令与结果；
-- 回滚方式。
-
----
-
-## 5. 上传前自检（v3）
-
-在发行树根执行：
+## 8. 上传前自检（v2，命令可直接跑）
 
 ```bash
-# 1 禁止的二进制/照片/LUT
-find . -type f \( -name '*.BIN' -o -name '*.bin' -o -name '*.ORF' \
-  -o -name '*.JPG' -o -name '*.jpg' -o -name '*.cube' -o -name '*.npy' \) | head
-
-# 2 目录体积与文件数
-du -sh .
-git ls-files | wc -l
-
-# 3 个人路径/卡符/工作区路径
-git grep -nE 'C:\\\\Users|G:\\\\em10fw|L:\\\\DCOLYMP|[Jj]:\\\\DC' -- '*.md' '*.py' '*.json' | head -30
-
-# 4 工具语法
-python -m compileall -q tools
-
-# 5 工具入口存在
-for f in mkpatch build_release verify_release flash_gate oly_container \
-  audit_beta_pack patch_check second_verify make_release_patch \
-  scrub_release gen_packages mn10300_dis; do
-  test -f "tools/$f.py" || echo "MISSING tools/$f.py"
-done
-
-# 6 文档相对链接（只查本地 .md）
-python - <<'PY'
-import pathlib, re, sys
-root = pathlib.Path('.')
-bad = []
-for md in root.rglob('*.md'):
-    text = md.read_text(encoding='utf-8', errors='ignore')
-    for m in re.finditer(r'\[[^\]]*\]\(([^)]+)\)', text):
-        t = m.group(1).split('#')[0].strip()
-        if not t or t.startswith(('http://','https://','mailto:')):
-            continue
-        p = (md.parent / t).resolve()
-        if not p.exists():
-            bad.append(f'{md}: {t}')
-print('\n'.join(bad[:50]))
-sys.exit(1 if bad else 0)
-PY
-
-# 7 工作树
-git status --short
+# 1 固件镜像与成品
+find . -type f \( -name '*.BIN' -o -name '*.bin' \) | head
+# 2 照片
+find . -type f \( -name '*.ORF' -o -name '*.JPG' -o -name '*.jpg' \) | head
+# 3 商业 LUT
+find . -type f \( -name '*.cube' -o -name '*.xmp' \) | head
+# 4 个人路径（v2 增加 I:/J: 盘与卡名）
+grep -rnE 'G:\\\\em10fw|H:\\\\奥林巴斯|L:\\\\DCOLYMP|I:\\\\DCIM|J:\\\\DC|c:\\\\Users\\\\<user>' \
+  --include='*.py' --include='*.md' --include='*.json' . | head -30
+# 5 大文件
+find . -type f -size +5M | head
+# 6 商标词（文件名）
+find . -iname '*provia*' -o -iname '*velvia*' -o -iname '*astia*' -o -iname '*eterna*' \
+  -o -iname '*acros*' -o -iname '*portra*' -o -iname '*ektar*'
+# 7 商标词（正文，人工判断指代性）
+grep -rniE 'provia|velvia|astia|classic chrome|eterna|acros|portra|ektar' --include='*.md' . | head -40
+# 8（v2）引用片段长度抽查
+grep -rn '```' docs/refs/*.md | wc -l
 ```
 
-### 5.1 人工核对
+### 8.2 人工核对
 
-- [ ] 根目录只有 §1.1 允许的文件；
-- [ ] `tools/` 只有 12 个正式入口 + README；
-- [ ] `docs/` 没有死链，`docs/README.md` 是唯一入口；
-- [ ] `docs/releases/` 有本次日期文件与 README 索引；
-- [ ] `research/` 仍是 10 篇 + INDEX，没有变成教程；
-- [ ] 无 `*.BIN/*.ORF/*.JPG/*.cube`；
-- [ ] 无个人路径/卡符/设备号；
-- [ ] `RELEASE_v1.patch` sha 与 `docs/releases/` 记录一致；
-- [ ] 工作区/发行树两边 `STATUS` 的“发行快照”段一致。
-
----
-
-## 6. 免责与措辞
-
-沿用 v2：不写“解析/解除/跳过限制”，改写“格式解析/参数定位/完整性校验”；不写“完美复刻”，写“两档达标、两档有已知偏差”；只写已验证补丁；机型只写 E-M10 II / E120 1400。
+- [ ] `du -sh .` **< 80 MB**
+- [ ] 无 `*.BIN/*.ORF/*.JPG/*.cube`
+- [ ] README 顶部有 §7.1 声明，且写明三条已知限制
+- [ ] `LICENSE` GPL-3.0 全文；`NOTICE` 列全第三方
+- [ ] 无个人姓名/邮箱/学校/公司；无 `<user>`
+- [ ] 无"破解/解锁/绕过"
+- [ ] 预设与文件名无商标词
+- [ ] 只列真机验证过的补丁；M/P 偏差写明
+- [ ] `docs/refs/*` 单份引用 ≤30 行
+- [ ] `tools/` 全部盘符参数化，默认值不再是 `J:`
 
 ---
 
-## 7. 回滚
+## 9. 发布后应对（沿用 v1）
 
-- 发行仓库回滚：`git revert <commit>`；不要 force push。
-- 相机回滚：见 `SAFETY.md`；删卡上 `E1209999.BIN`、保留官方 `E1200001.BIN`，按住 OK 开机。
-- 任何“补丁导致变砖”的记录，先写 `docs/releases/` 与 `research/`，再谈下一次发行。
+- 收到 DMCA / 律师函：**先下架争议文件，不争论**；保留补丁与文档，删除争议内容，回复"已移除"。
+- 不在 issue 里对抗；不公开对方邮件。
+- 留一份"发布时文件清单 + 来源"记录，用于证明"哪些是自己写的"。
+
+---
+
+## 10. v1 → v2 变更记录
+
+| 项 | v1（11-15） | v2（11-22） |
+|---|---|---|
+| 工作区体积 | 18 GB | **24 GB**（build 8.2 / photos 7.7 / refs 4.1 / .tmp 3.4） |
+| 新风险 | — | **L11 照片内第三方品牌**、**L12 文档大段引用源码** |
+| 补丁定义 | offset+new+old_sha | 同 + **预检块**（旧字节哈希/长度/段名） |
+| 第三方 | 3 家 | + caduceus **v0.34a**、PEN-F 仓库；refs 改成摘要 |
+| 目录 | `em10ii-looks` | `em10ii-look-lab`（中性）+ `SAFETY.md` / `QUICKSTART.md` |
+| 自检 | 7 条 | 8 条（+ 引用片段长度） |
+| 已知限制 | 未写 | **必须写**：V/N 达标、M/P 高光 +20、预览待修、色度 ≤6 |

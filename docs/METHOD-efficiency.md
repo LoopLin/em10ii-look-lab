@@ -45,7 +45,7 @@ look 规格(.json) → rawpipe 离线渲染 → 与参考(富士 cube / 官方 J
 
 ## 建包铁律（2026-11-15 用户立规）
 
-1. **一包一根**：任何包都只从 `<official-firmware>.BIN` 出发构建；**禁止在上一个 BIN 上继续打补丁**（B30 就是这么坏的：探针表被继承进 look 包）。
+1. **一包一根**：任何包都只从 `stock/OLY_E_120_1400_0000_0000.BIN` 出发构建；**禁止在上一个 BIN 上继续打补丁**（B30 就是这么坏的：探针表被继承进 look 包）。
 2. **表与桩都从源来**：桩从 `.s` 汇编（`.tmp/*.s` → `objcopy`），不从旧 BIN 里拷字节；表从 `.tmp/looks_beta/*.json` 生成。
 3. **每次出包前跑三道门**：
    - `t0/t1` 的 18% 值必须与原厂一致（584 / 804）；
@@ -80,14 +80,14 @@ look 规格(.json) → rawpipe 离线渲染 → 与参考(富士 cube / 官方 J
 
 执行方式：只允许用 `tools/flash_gate.py` 写卡，它四条全过才复制：
 
-1. 尺寸必须 <size> B；
+1. 尺寸必须 69,599,232 B；
 2. 容器能被 `oly_container` 解析；
 3. 必须有 `<包名>.sim.json`（由对应 `tools/verify_*.py` 产生），且 `closed: true`、sha256 与包一致；
 4. `audit_beta_pack.py` 报 `[OK]`。
 
 ```bash
-python tools/verify_b48.py build/<firmware>.BIN     # 产生 .sim.json
-python tools/flash_gate.py build/<firmware>.BIN --copy
+python tools/verify_b48.py build/B48_stash_extreme.BIN     # 产生 .sim.json
+python tools/flash_gate.py build/B48_stash_extreme.BIN --copy
 ```
 
 写卡成功会往 `docs/firmware/FLASH-LOG.md` 记一行（时间/包名/sha 前 16 位）。
@@ -118,7 +118,7 @@ python tools/flash_gate.py build/<firmware>.BIN --copy
 python tools/second_verify.py build/Bxx.BIN --base build/Byy.BIN
 ```
 
-- `--base` 填上一版或 `<official-firmware>/…BIN`；不给就跳过 diff。
+- `--base` 填上一版或 `stock/…BIN`；不给就跳过 diff。
 - 判据：`结论：PASS`（可以带 WARN）才许上卡；出现 `FAIL [zone]`（落在不可用区）或 `FAIL [checksum]` 一律不许上卡。
 - 槽 52/53 的 tone WARN 属预期（被桩与色度块征用），其余 WARN 要逐条看。
 

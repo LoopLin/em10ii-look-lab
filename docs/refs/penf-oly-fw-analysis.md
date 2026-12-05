@@ -37,7 +37,7 @@ PEN-F 的 HSL 之所以成立，是因为它的成像 job 把 12 区色彩当成
 | :-- | :-- | :-- |
 | `README.md` | 总入口；硬件测试政策、发布物、工具范围 | `README.md:7-14`（模拟器/静态检查不算数，必须有真机安装报告）、`:16-18`（PEN-F 覆盖最深，另有 E-M1/E-M5/E-M10/E-P7/OM-3/OM-5 对照，但"相似代码 ≠ 可互换补丁"）、`:28-31`（工具有解码器、校验、反汇编、MN103 模拟器；**ISP 不模拟**）、`:36-38`（版本号不够，必须核哈希）、`:40-44`（两个 release：alpha-20261017、alpha-20261013） |
 | `docs/` | 40 篇按主题的分析文档（boot/color/features/format/protocols/safety/tooling） | `docs/README.md`（索引；"native execution" 只指原厂指令在有界模拟器里跑，不是真机） |
-| `patches/hsl/pen-f/` | **唯一可复现构建的固件补丁**：PEN-F HSL（H/S/L for COLOR1–3） | `patches/hsl/pen-f/README.md:3-9`；产物 `install/DCOLYMP/<firmware>.BIN` <size> B（`:45-50`） |
+| `patches/hsl/pen-f/` | **唯一可复现构建的固件补丁**：PEN-F HSL（H/S/L for COLOR1–3） | `patches/hsl/pen-f/README.md:3-9`；产物 `install/DCOLYMP/E1229999.BIN` 44,433,408 B（`:45-50`） |
 | `tools/` | 150+ 个 Python 探针：容器、反汇编、模拟器引导、跨机型对照、OM-3/OM-5/E-M10 专用探针 | `tools/README.md:25-70`；注意 `:63-66`（探针都钉死 SHA-256/CPU 映射，"地址或版本相同"不能证明另一份固件有效） |
 | `camera_client/` | PEN-F Wi-Fi 客户端（HTTP 协议、配方、存储、传输） | `docs/protocols/pen-f/WIFI.md`、`docs/protocols/pen-f/WIFI_DEBUG.md` |
 | `analysis/` | 小型**事实性 JSON 夹具**（code space 复核、色彩颗粒测量、profile 表、update entry 审计） | 目录内 `README.md`；不放固件 |
@@ -129,8 +129,8 @@ copyright/SPDX/scope 注释（第 2-4 行），其余代码逐字节相同**—�
   `unknown3` 字节写进 `zeroPadding2` 而不是 `zeroPadding3`
   （`docs/features/HISTORICAL_HACKS.md:52-62`）。说明"校验和过"不等于
   "文件结构对"。
-- **部分组件包**：PEN-F 3101 有 4 个 component；只装 main 是 <size> B，
-  main+OSD 是 <size> B，整包 <size> B（`docs/format/CONTAINERS.md:61-65`）。
+- **部分组件包**：PEN-F 3101 有 4 个 component；只装 main 是 21,364,736 B，
+  main+OSD 是 44,433,408 B，整包 87,031,808 B（`docs/format/CONTAINERS.md:61-65`）。
   updater 写的是**该 component 的完整范围**，不是 diff（`:69`）。含 OSD 位图
   改动时必须带资源 component（`:68`）。
 
@@ -398,7 +398,7 @@ GUI 0x60c72e76 → 0x60bb914e → receive 0x60bb9321 → prefilter 0x60d12112
    diff 转成 om-emu overlay JSON；校验容器校验和、header 一致，拒绝越出
    main/resources（`docs/tooling/OM_EMU.md:57-60`）。发布 overlay 是 395 段
    最大差异 run，但作者强调"395 段 ≠ 395 个代码分配/ hook"（`OM_EMU.md:87-90`）。
-2. **历史 <official-firmware>/hack 对**：`docs/features/HISTORICAL_HACKS.md:9-13` 把每个
+2. **历史 stock/hack 对**：`docs/features/HISTORICAL_HACKS.md:9-13` 把每个
    已知 hack 的"解码字节数/文件字节数 + 偏移 + 原值/新值"记成表；用来验证
    容器解码、也用来判断某个 hack 在新 build 是否还成立。
 3. **跨机型结构对齐**：例如外闪解析器四机型对照，归一化地址后比对指令，
@@ -437,7 +437,7 @@ GUI 0x60c72e76 → 0x60bb914e → receive 0x60bb9321 → prefilter 0x60d12112
 
 ### 5.1 安装方式
 
-- SD 卡路径：`DCOLYMP/E122????BIN`；常用 `<firmware>.BIN`。`9999` 只是
+- SD 卡路径：`DCOLYMP/E122????BIN`；常用 `E1229999.BIN`。`9999` 只是
   SD 文件选择数据，与内部 build 字段无关；**同版本安装在这条真机路径上被接受**
   （`docs/format/CONTAINERS.md:71-73`）。Workspace 的下载资格是另一层。
 - 可只装 main，也可 main+OSD；updater 写整个 component 范围（`:55-69`）。
@@ -486,25 +486,25 @@ GUI 0x60c72e76 → 0x60bb914e → receive 0x60bb9321 → prefilter 0x60d12112
 
 ## 6. 对 E-M10 II 的可移植性
 
-前提（本仓库已有结论，见 `README.md:19-20`、`docs/PENF-CHECKLIST.md`）：
+前提（本仓库已有结论，见 `README.md:19-20`、`docs/archive/one-offs/PENF-CHECKLIST.md`）：
 E-M10 II v1.4 的标准拍照路径只吃 **44 张全局影调表 + 65 块全局色度池
 + 代码 hook（入口 `0x60479960`）**；HSL、六轴、3×3 矩阵、"每档独立影调"
 在本机**已被证伪**。因此下面的"可搬"指**思路/工程方法**，不是功能照抄。
 另：即便同为 MN103 系，两边 DRAM 落点（PEN-F `0x61170fe0` vs 本机
 `0x61150FE0`）、6 KiB 帮助区（本机被引导栈和 4 KiB 载入块占满）、段布局
-都不一样（`docs/PENF-CHECKLIST.md:18,47-59`）。
+都不一样（`docs/archive/one-offs/PENF-CHECKLIST.md:18,47-59`）。
 
 ### 6.1 可直接搬思路
 
 | 条目 | 为什么 | 怎么用 |
 | :-- | :-- | :-- |
-| 证据分级 N/C/S + 真机确认政策 | 与工具/固件无关，纯方法 | 我们的 `research/06-gates-and-evidence.md` 可对齐这三档，并在发布清单里加"真机安装报告"一项 |
+| 证据分级 N/C/S + 真机确认政策 | 与工具/固件无关，纯方法 | 我们的 `docs/EVIDENCE-RULES.md` 可对齐这三档，并在发布清单里加"真机安装报告"一项 |
 | 容器解码/校验/round-trip | 算法一致（§2.2） | 已有；补"每段旧字节+哈希"预检 |
 | "参数快照 → 系数构建"两层模型 | 任何 Olympus 成像 job 都该先找"每图冻结的参数块"，再找算系数的地方 | 先用本机 libsim 找 job 参数块与 H/L 类字段，再谈插桩 |
-| 蹦床式 hook + 独立代码段 + 等长 `.fill` | 与机型无关的工程约束 | `docs/hook-scaffold.md` 可直接吸收"不覆盖整函数、保 MDR/PSW/栈" |
+| 蹦床式 hook + 独立代码段 + 等长 `.fill` | 与机型无关的工程约束 | `docs/archive/one-offs/hook-scaffold.md` 可直接吸收"不覆盖整函数、保 MDR/PSW/栈" |
 | 先验证指针再解引用 | 防崩溃 | 照 `image_parameters.s:27-53` 的三段校验写模板 |
 | 用原厂备用单元/命名记录承载新数据 | 避免自造 flash 写例程 | 先在本机设置系统里找"两 part"的数组，而不是抢字段 |
-| 5 步 FF 尾巴资格认定 | 与机型无关 | 本机已用 `0x6066159E`（66 B）；`0x60DA4E08` 起 438,776 B 仍待确认加载范围（`docs/PENF-CHECKLIST.md:59,121`） |
+| 5 步 FF 尾巴资格认定 | 与机型无关 | 本机已用 `0x6066159E`（66 B）；`0x60DA4E08` 起 438,776 B 仍待确认加载范围（`docs/archive/one-offs/PENF-CHECKLIST.md:59,121`） |
 | 同 build 两文件 diff → overlay | 与机型无关 | 出包自检可加"与 stock 逐字节 diff，输出 run 清单" |
 | 负对照（毒字节/畸形设置/错误 request 大小） | 与机型无关 | 我们的 libsim 用例可照抄这三类 |
 | 地址约定写清（runtime / disasm / 偏移） | 与机型无关 | 文档里固定一行换算规则 |
@@ -526,10 +526,10 @@ E-M10 II v1.4 的标准拍照路径只吃 **44 张全局影调表 + 65 块全局
 
 | 条目 | 原因 |
 | :-- | :-- |
-| 任何绝对地址（§3.5 全表） | 作者自己反复声明只对 3101；本机连 DRAM 落点都不同（`docs/PENF-CHECKLIST.md:18`） |
+| 任何绝对地址（§3.5 全表） | 作者自己反复声明只对 3101；本机连 DRAM 落点都不同（`docs/archive/one-offs/PENF-CHECKLIST.md:18`） |
 | PEN-F 的 12 区 HSL 功能本身 | 本机标准拍照路径只有全局影调表/色度池，HSL 已证伪（`README.md:19-20`） |
 | 前置 COLOR 转盘入口 | E-M10 II 机身上没有 PEN-F 的前置创作转盘（按机身规格；本仓库未做按键路径实测，**未证**）；`Delete` 切轴也依赖该编辑器 |
-| `0x47000800..0x47002000` 6 KiB 帮助区 | 本机这段是引导栈 + 4 KiB 载入块，放了就炸（`docs/PENF-CHECKLIST.md:47-59`） |
+| `0x47000800..0x47002000` 6 KiB 帮助区 | 本机这段是引导栈 + 4 KiB 载入块，放了就炸（`docs/archive/one-offs/PENF-CHECKLIST.md:47-59`） |
 | PEN-F 三核启动 replay / 任务表 | 核数、任务描述符、门铃地址都不同；`STARTUP.md` 只是本机启动分析的参照 |
 | om-emu 的 PEN-F 机型模型与 overlay | 模型是 E143/地址映射专用；PEN-F 自身"NVRAM 不支持"（`docs/tooling/OM_EMU.md:84-100`） |
 | Workspace 备份/ORF 具体字段 | 依赖 PEN-F 的 CMIO 块与 Workspace 行为；本机未验 |

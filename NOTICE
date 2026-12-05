@@ -1,84 +1,46 @@
-# NOTICE
+em10ii-look-lab
+Copyright 2026 the em10ii-look-lab contributors
 
-本发行版整体以 **GNU General Public License v3.0** 发布（见 `LICENSE`）；文档内容以 CC BY 4.0 提供。例外：`tools/oly_container.py` 衍生自 `fishcu/oly_fw_analysis`，该文件按 **Apache License 2.0** 提供（见 `LICENSES/Apache-2.0.txt`）；`om-emu` 相关代码按 **MIT** 提供（见 `LICENSES/MIT.txt`）。下列第三方项目仅作**方法参考/流程参考/数值来源**使用，未整段拷贝其源码；`docs/refs/` 下两份文档是我们自己写的摘要，每份中引用的代码片段合计不超过 30 行，其余以「上游文件 + 行号」指针替代。
+本产品包含由第三方开发的软件，其许可如下：
 
-## 第三方项目
+--------------------------------------------------------------------------
+1. fishcu/oly_fw_analysis — Apache License 2.0
+   https://github.com/fishcu/oly_fw_analysis
 
-| 来源 | 许可 | 我们怎么用 | 义务 |
-|---|---|---|---|
-| `atx/fenykl` | MIT | 同机型 loader/插件模型与恢复边界；本机已做 hello 验证，未分发其代码/二进制 | 保留 MIT 版权声明；不打包 loader/插件 BIN |
-| `Jakob-zett/olympus-film-recipes-lab` | 根 LICENSE 未确认；相关文件标 SPDX MIT | 同机型 1.4 的 12 record/recipe 静态结论；未复制代码/LUT/配方 | 使用前向上游确认根许可；本仓库只保留事实摘要 |
-| `flatpanda/om-emu` | MIT | 早期用作仿真器底座（fork + Windows 路径修补） | 保留原作者版权声明；MIT 全文见 `LICENSES/MIT.txt`；改动处注明来源 |
-| `fishcu/oly_fw_analysis` | Apache-2.0 | 读其文档、参考分析流程；`tools/oly_container.py` 衍生自其容器工具 | 保留 NOTICE 与 Apache-2.0 全文（`LICENSES/Apache-2.0.txt`）；**不复制正文**，只留链接与摘要 |
-| `cakelesscoder/caduceus-ep7`（参考版本 v0.34a） | Apache-2.0 | 读其文档、参考发布纪律与补丁预检块设计 | 同上；`docs/refs/caduceus-e-p7.md` 属摘要，已抽查引用比例 |
-| `cmdada/em10-fw` | GPL-3.0 | 读其笔记与工具思路；`tools/mn10300_dis.py` 的指令表由 GDB sim 的 `mn10300.igen`（经该仓库 vendored）解析生成 | 本包同为 GPL-3.0，兼容；指令表来源已在此注明 |
-| LibRaw `colordata.cpp` | LGPL-2.1 / CDDL | **只取色彩矩阵数值** | 数值属事实性数据，此处注明来源；未拷贝其代码 |
+   本仓库的 tools/oly_container.py 衍生自该项目 tools/oly_container.py，
+   并做本地修改（补丁流水线辅助函数、错误处理）。随本仓库一并按
+   Apache License 2.0 分发。
 
-## 不包含的第三方内容
+--------------------------------------------------------------------------
+2. cakelesscoder/caduceus-ep7 — Apache License 2.0
+   https://github.com/cakelesscoder/caduceus-ep7
 
-- **官方固件**（Olympus / OM Digital Solutions）：本包不含任何 `*.BIN`，请自行从官方渠道获取 `E120 1400 0000 0000` 版本。
-- **商业 LUT / 胶片风格预设包**：本包不含 `*.cube`、`*.xmp`、Hald 图或任何厂商预设文件；文档里只以中性编号 `look-01 … look-20` 指代参考对象。
-- **风格拟合用的参考外观**（`abpy/FujifilmCameraProfiles` 的 11 个 cube、一组无署名 Kodak Hald PNG）：两者都没有明确许可，且前者可能源自 Adobe 的相机匹配配置；我们只在本地拟合时使用、**不重分发**，来源与处理见 `docs/legal/LUT-PROVENANCE.md`。
-- **实拍照片**：本包不含 `*.JPG` / `*.ORF`。`assets/` 下只有自制的色卡与 ramp 图。
-- **第三方仓库副本**：本包不含任何上游仓库的整份代码或文档拷贝。
+   仅在 docs/refs/ 中以摘要形式参考其文档与工程纪律（死区登记、编辑
+   期望字节校验、崩溃后写卡）。未复制其代码；相似度审计见
+   docs/analysis/license-provenance.md。
 
-## 蒸馏说明
+--------------------------------------------------------------------------
+3. flatpanda/om-emu — MIT License
+   https://github.com/flatpanda/om-emu
 
-`docs/refs/penf-oly-fw-analysis.md`、`docs/refs/caduceus-e-p7.md` 为方法摘要：保留结论、步骤与接口约定，去掉上游原文的大段叙述与代码；引用片段同时给出上游 `file:line`，便于读者回查原文（原文版权归其作者，按各自许可分发）。
+   模拟器 fork 与其 Windows 路径修补。原版权声明与 MIT 许可随分发保留。
 
+--------------------------------------------------------------------------
+4. cmdada/em10-fw — GNU General Public License v3.0
+   https://github.com/cmdada/em10-fw
 
-## 逐文件归属（深审计实测，2026-11-22）
+   仅阅读其笔记与入口点清单以确认方向（见 docs/refs/），未复制代码。
+   全库相似度审计最高 0.005（噪声级）。
 
-用「最长公共 token 串」比对 369 个自有文件与 791 个第三方文件，≥60 tokens 的只有 7 个：
+--------------------------------------------------------------------------
+5. LibRaw colordata.cpp — LGPL-2.1 / CDDL-1.0
+   https://github.com/LibRaw/LibRaw
 
-| 自有文件 | 最长公共串 | 来源 | 许可 | 处置 |
-|---|---|---|---|---|
-| `tools/oly_container.py` | 2092 | `fishcu/oly_fw_analysis` `tools/oly_container.py` | Apache-2.0 | 已加源码头注释，保留 NOTICE |
-| `tools/omemu_winfix.py` | 158 | `om-emu` `emu/bin/modelcheck.mjs` | MIT | 保留 MIT 许可文本（见下） |
-| `tools/em10_run.py` | 63 | `om-emu` `emu/bin/regs.mjs` | MIT | 同上 |
-| `tools/verify_b32_chain.py` | 64 | 同上 | MIT | 同上 |
-| `tools/verify_b37_chain.py` | 64 | 同上 | MIT | 同上 |
-| `tools/watch_field.py` | 63 | 同上 | MIT | 同上 |
-| 其余 | <60 | — | — | 仅共享词汇 |
+   仅引用相机色彩矩阵数值（事实数据），未分发其代码。
 
-`docs/refs/*.md` 与上游文档的**逐字重合词数为 0**（全部为重写摘要）。
+--------------------------------------------------------------------------
+6. Olympus / OM Digital Solutions 固件 — 版权归其权利人所有
+   本仓库不包含任何官方固件或固件镜像；仅包含描述改动的补丁文本。
 
-### MIT 许可全文（`om-emu`）
-
-```
-MIT License
-
-Copyright (c) flatpanda
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-
-## 方法参考（未复制代码）
-
-以下项目只用于方法、数据结构、测试纪律或产品形态参考，**未整段复制其源码/文档**；具体“参考了什么、没有拿什么”见 `ACKNOWLEDGEMENTS.md`。
-
-- `atx/fenykl` —— <https://github.com/atx/fenykl>：同机型 loader/插件生命周期、R/B swap 的矩阵重指与恢复边界。许可未在本仓库核实，使用前需向作者确认。
-- `Meghnus/oly-truepic-harness` —— <https://github.com/Meghnus/oly-truepic-harness>：负控、lock-step 对拍、lane 等测试方法。
-- `Meghnus/om10mi-mods` —— <https://github.com/Meghnus/om10mi-mods>：Color Creator 的 HSL 产品形态、Color Wheel 交互、矩阵 + tone 曲线拟合路线；未复制其代码、UI 或槽位布局。
-- `meukmachine/em10_mk1` —— <https://github.com/meukmachine/em10_mk1>：资料索引。
-
-## 声明
-
-本项目与上述任何厂商无关联，未获其授权或认可。商标仅作指代性描述。完整声明见 `README.md` 顶部。
+本仓库与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，
+未获其授权或认可。文中提及的产品名称仅作指代性描述。
