@@ -29,3 +29,8 @@ looks_out/
 # 例外：我们自己拍的对比图（四联图，LOOKS.md 引用）与 refs 摘要
 !docs/color/em102-compare/*.jpg
 !docs/color/em102-compare/thumbs/*.jpg
+
+# 例外：发行说明里的真机截图（体积已压过，非原始素材）
+!docs/plugins/page-shots/*.jpg
+!docs/color/em102-compare/*.jpg
+!docs/color/em102-compare/thumbs/*.jpg
