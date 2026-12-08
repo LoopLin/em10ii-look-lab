@@ -111,3 +111,14 @@
 - 白名单 39 份文档中 22 份命中「商标词」共 52 处（描述性使用）、风险措辞 11 处（集中在
   `UPLOAD-CHECKLIST.md` 这份"禁用词清单"里）、绝对路径 3–11 处；发行版已用
   `tools/scrub_release.py` 逐份清洗（个人路径/长 hex 归零，商标词按指代性使用保留）。
+
+## 补充：派生数据与卡上插件（2026-12-04）
+
+| 风险项 | 现状 | 处置 | 评级 |
+|---|---|---|---|
+| **拟合出的参数本身**（tone 曲线来自商业 LUT 的拟合结果） | 仓库内不含任何参数文件或 `FENYKL.BIN`；只在文档里描述方法 | 只发"生成器 + 复现步骤"，用户自备 LUT 与照片在本地生成；与 Jakob 的 `generated/recipes/` 同做法（他也 gitignore） | 中 |
+| **卡上插件 BIN 的分发** | 未分发 | 不随仓库、不随 Release 发 BIN；文档只写行为、地址与恢复方式 | 中 |
+| **loader 二进制** | 属上游 `atx/fenykl`（MIT） | 只给来源与做法，不代发 | 低 |
+
+依据：同类项目 `caduceus-ep7` 明写「Never distribute OM firmware」；`atx/fenykl` 只发补丁器；
+`e120_lab` 的 `RIGHTS-AND-PROVENANCE.md` 声明"源码哈希不构成再分发许可"。我们与这三者保持一致。

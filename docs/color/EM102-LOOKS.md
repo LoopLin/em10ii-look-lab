@@ -1,74 +1,140 @@
-# 胶片风格拟合记录（2026-12-02）
+# 胶片风格拟合记录（v2 · 2026-12-04）
 
-> 本文件只记录**方法、误差与中性编号映射**。仓库里没有 LUT、没有照片、没有任何可直接写机的参数文件。
+> 本文件记录**方法、误差与验证结果**。仓库里没有 LUT、没有原始照片、没有任何可直接写机的参数文件。
+> 唯一的图像素材是 `em102-compare/` 下 11 张**自生成的对比演示图**（四联：原图 / LUT 参考 / 模拟 / 真机），由用户授权发布；原始 ORF/JPEG 不在仓库里。
 
 ## 1. 目标
 
-用相机自己的 RAW/JPEG 样本，把“胶片外观”拆成补丁可写的三个旋钮——3×3 矩阵、256 点影调曲线、Cb/Cr 折线——给出可复现的拟合与验收数字，而不是搬运别人的 LUT。
+用相机自己的照片样本，把"胶片外观"拆成补丁可写的两类旋钮——**线性域 3×3 矩阵 + 单条 256 点曲线**——给出可复现的拟合与验收数字，而不是搬运别人的 LUT。
 
-## 2. 样本与分工
+## 2. 样本
 
-- 23 张真景 + 3 张色卡，每张都有 ORF 与机内 JPG。
-- 训练 16 张 / 验证 7 张（按 `i % 3 != 2` 切分）；再从训练集内层留出 1/4，用于选“是否启用六轴”这类开关，避免拿验证集调参。
-- 照片属于个人素材，**不随仓库发布**；复现需自备同规格样张。
+- 23 张真景（每张 ORF + 机内 JPG）。
+- 训练 16 / 验证 7（`i % 3 != 2`）。
+- 照片为个人素材，不随仓库发布；复现需自备同规格样张。
 
 ## 3. 参考外观（本地，不随仓库分发）
 
-- 11 个 32³ `.cube`：线性光进、线性光出（文件名里的 `_sRGB` 指输出色域）。
+- 11 个 32³ `.cube`：线性光进、线性光出（文件名 `_sRGB` 指输出色域）。
 - 9 张 Hald CLUT PNG：sRGB 进、sRGB 出。
-- 来源与许可状态见 [`../legal/LUT-PROVENANCE.md`](../legal/LUT-PROVENANCE.md)。它们只是本地拟合的参考，**不重分发**。
+- 许可状态见 [`../legal/LUT-PROVENANCE.md`](../legal/LUT-PROVENANCE.md)。
 
-## 4. 管线
+## 4. 模型（v2）
 
-1. **参考图解码**：`.cube` 在显示域解码（先反 sRGB 到线性，查表后再编码回 sRGB）；Hald 按“R 变化最快”读取，即 `flat.reshape(l, l, l, 3).transpose(2, 1, 0, 3)`。
-2. **模型**：3×3 矩阵（行和 1）→ 256 点影调曲线（作用于 Y）→ Cb/Cr 各 16 点折线 → 可选六轴（6 段三角权重，±60°）。
-3. **拟合**：两套都跑——链式贪心（逐段最小二乘/中位估计）与联合交替优化（统一 CIEDE2000 目标、每轮内层打分早停），逐卷取内层更优者。
-4. **度量**：显示域 sRGB 的 CIEDE2000，报全图均值与 p90。
-
-## 5. 中性编号与误差
-
-编号只表示拟合顺序，不表示档位含意；参考描述仅用于说明这一卷大致对应什么风格（商标见 `NOTICE`）。
-
-| 编号 | 家族 | 参考描述 | 验证集 ΔE00 |
-|---|---|---|---|
-| `look-01` | 富士 | astia | 3.43 |
-| `look-02` | 富士 | bleach bypass | 2.70 |
-| `look-03` | 富士 | classic chrome | 3.27 |
-| `look-04` | 富士 | classic neg | 4.47 |
-| `look-05` | 富士 | eterna | 2.53 |
-| `look-06` | 富士 | nostalgic neg | 4.27 |
-| `look-07` | 富士 | pro neg hi | 2.96 |
-| `look-08` | 富士 | pro neg std | 2.87 |
-| `look-09` | 富士 | provia | 3.00 |
-| `look-10` | 富士 | reala ace | 3.18 |
-| `look-11` | 富士 | velvia | 3.50 |
-| `look-12` | 柯达 | Kodak Ektachrome 100 VS | 2.93 |
-| `look-13` | 柯达 | Kodak Ektar 100 | 1.67 |
-| `look-14` | 柯达 | Kodak Elite Color 200 | 1.63 |
-| `look-15` | 柯达 | Kodak Kodachrome 200 | 3.16 |
-| `look-16` | 柯达 | Kodak Kodachrome 64 | 3.79 |
-| `look-17` | 柯达 | Kodak Portra 160 | 2.84 |
-| `look-18` | 柯达 | Kodak Portra 400 | 3.25 |
-| `look-19` | 柯达 | Kodak Portra 400 UC | 3.61 |
-| `look-20` | 柯达 | Kodak Portra 800 | 2.53 |
-
-采用后混合均值 **3.08**，最好 1.63（`look-14`），最差 4.47（`look-04`）。
-
-## 6. 已知局限
-
-- 残差七成以上在色度（ΔC* 约为 Δh 的 3–10 倍）。同一色相在暗部与亮部需要相反的修正方向（例：暗 ×1.36 / 亮 ×0.87），一维折线表达不了这种二维耦合。
-- 六轴在标准档（V/N/M/P）不进入 ISP 流水线，**六轴收益只存在于拟合侧**；写机只用矩阵 + 影调 + 色度三件。
-- 色卡是非官方印刷、没有灰卡，所以只看相对误差，不做绝对 ΔE 验收。
-- 六轴写机的符号与增益尚未标定（写 +30° 实测屏幕约 −30°、幅度约 1/7）。
-
-## 7. 复现
-
-```sh
-export FUJI_LUT_DIR=/path/to/cube_dir KODAK_LUT_DIR=/path/to/hald_dir
-python tools/em102_looks.py fit      # 链式贪心
-python tools/look_joint.py --help    # 联合优化（单卷）
-python tools/em102_joint.py          # 逐卷对比，按内层更优者取用
-python tools/em102_looks.py render    # 出对比图（仅本地）
+```
+线性域  r = clamp(M · eotf(srgb), 0, 1)
+曲线    o_c = T_c( oetf(r_c) )        # 同一条 256 点曲线作用于 R/G/B
+输出    o (显示域 sRGB)
 ```
 
-产物只写本地 `build/em102_looks/`，该目录已被 `.gitignore` 挡住。
+两点与 v1 不同，且都被相机行为证伪/证实过：
+
+1. **曲线是单通道的**。奥林巴斯每一级"影调"是 3 张同构曲线（R/G/B 各一条），标准档写同一张表即三通道同曲线。v1 的"Y 曲线 + Cb/Cr 折线"是对管线的误读，已废弃。
+2. **矩阵在相机里是与白平衡基串乘**（`N = R · B`）。因此离线拟合出的 `R` 可以直接写成"相对原厂的比值"，不需要知道当前光源。
+
+## 5. 误差（全部为 760px 全图 CIEDE2000 均值）
+
+> **报数纪律**：ΔE 与分辨率绑定。同一模型在 240px 缩略图上是 1.2–2.9，在 760px 上是 1.7–5.7。跨表比较必须同尺度。
+
+| 系列 | 参考外观 | ΔE00（760px） |
+|---|---|---|
+| 柯达 | Ektar 100 | **1.74** |
+| 富士 | Classic Chrome | 2.42 |
+| 柯达 | Portra 800 | 2.63 |
+| 富士 | Eterna | 2.69 |
+| 富士 | Bleach Bypass | 2.76 |
+| 柯达 | Kodachrome 200 | 3.08 |
+| 柯达 | Portra 400 | 3.15 |
+| 柯达 | Portra 160 | 3.29 |
+| 富士 | Velvia | 3.38 |
+| 柯达 | Portra 400 UC | 3.96 |
+| 富士 | Provia | 4.05 |
+| 柯达 | Ektachrome 100 VS | 4.06 |
+| 柯达 | Elite Color 200 | 4.18 |
+| 柯达 | Kodachrome 64 | 4.63 |
+| 富士 | Reala Ace | 4.73 |
+| 富士 | Astia | 4.77 |
+| 富士 | Pro Neg Hi | 4.84 |
+| 富士 | Classic Neg | 4.89 |
+
+（Nostalgic Neg 5.05、Pro Neg Std 5.72 因形态做不出来，已不收录。）
+
+## 6. 真机验证（2026-12-04）
+
+方法：
+
+1. 相机装插件，按菜单顺序逐卷拍同一张色卡，最后一张拍 `Original`；
+2. 用原厂那张当输入，跑同一份模型生成"模拟图"；
+3. 逐块比 **真机 vs 模拟**；
+4. 再做交叉矩阵：每张真机照与**全部** 11 个模拟比，看对角是否全胜。
+
+结果（11 卷全部对角全胜，映射与渲染都成立）：
+
+| 卷 | 真机 vs 模拟 ΔE00 |
+|---|---|
+| Ektachrome 100 VS | **2.3** |
+| Kodachrome 200 | 2.3 |
+| Eterna | 2.4 |
+| Kodachrome 64 | 2.7 |
+| Elite Color 200 | 2.8 |
+| Portra 800 | 3.0 |
+| Ektar 100 | 3.8 |
+| Portra 160 | 3.9 |
+| Classic Chrome | 4.6 |
+| Classic Neg | 5.0 |
+| Velvia | 5.7 |
+
+
+色卡上的同口径分解（ΔE00，24 块均值）：
+
+| 卷 | 模拟 vs LUT | 真机 vs 模拟 | 真机 vs LUT |
+|---|---|---|---|
+| Ektar 100 | 2.8 | 3.8 | 4.9 |
+| Portra 160 | 3.2 | 3.9 | 4.1 |
+| Portra 800 | 3.4 | 3.0 | 4.9 |
+| Kodachrome 200 | 4.7 | 2.3 | 5.0 |
+| Classic Chrome | 5.0 | 4.6 | 6.2 |
+| Eterna | 5.0 | 2.4 | 5.7 |
+| Ektachrome 100 VS | 5.1 | 2.3 | 5.7 |
+| Velvia | 6.5 | 5.7 | 8.6 |
+| Kodachrome 64 | 6.6 | 2.7 | 7.2 |
+| Elite Color 200 | 7.7 | 2.8 | 7.7 |
+| Classic Neg | 8.5 | 5.0 | 8.9 |
+
+读法：**相机把模型实现得很忠实**（2.3–5.7 是"相机 vs 模型"的差），剩下的是"模型 vs LUT"的拟合误差（1.7–4.9）。色相扭转大的富士卷两头都最差。
+
+对比演示图（每张四联：**原图 → LUT 参考 → 模拟 → 真机**，标题带 ΔE；色卡上的误差比自然场景高，因为 24 个饱和块是更难的一档）：
+
+- [`em102-compare/kodak_Kodak_Ektachrome_100_VS.jpg`](em102-compare/kodak_Kodak_Ektachrome_100_VS.jpg) —— 2.3
+- [`em102-compare/kodak_Kodak_Kodachrome_200.jpg`](em102-compare/kodak_Kodak_Kodachrome_200.jpg) —— 2.3
+- [`em102-compare/fuji_eterna.jpg`](em102-compare/fuji_eterna.jpg) —— 2.4
+- [`em102-compare/kodak_Kodak_Kodachrome_64.jpg`](em102-compare/kodak_Kodak_Kodachrome_64.jpg) —— 2.7
+- [`em102-compare/kodak_Kodak_Elite_Color_200.jpg`](em102-compare/kodak_Kodak_Elite_Color_200.jpg) —— 2.8
+- [`em102-compare/kodak_Kodak_Portra_800_2.jpg`](em102-compare/kodak_Kodak_Portra_800_2.jpg) —— 3.0
+- [`em102-compare/kodak_Kodak_Ektar_100.jpg`](em102-compare/kodak_Kodak_Ektar_100.jpg) —— 3.8
+- [`em102-compare/kodak_Kodak_Portra_160_2.jpg`](em102-compare/kodak_Kodak_Portra_160_2.jpg) —— 3.9
+- [`em102-compare/fuji_classic_chrome.jpg`](em102-compare/fuji_classic_chrome.jpg) —— 4.6
+- [`em102-compare/fuji_classic_neg.jpg`](em102-compare/fuji_classic_neg.jpg) —— 5.0
+- [`em102-compare/fuji_velvia.jpg`](em102-compare/fuji_velvia.jpg) —— 5.7
+
+## 7. 已知局限
+
+1. **饱和上限**：单曲线 + 3×3 组合能到的色度有上限，Velvia / Classic Neg 这类"高饱和 + 强色相扭转"会偏淡。
+2. **富士色相扭转**要靠 12 段色表补；而 12 段色表在标准档必须"复制 → 改 → 重指 → 换一次图片模式"才生效（原地写在 12 张里只有 2 张有效）。
+3. **Muted 的一级曲线**（每档私有 k 曲线）插件改不到，选 Muted 档拍时暗部会比模型更暗。
+4. 参考色卡是普通印刷卡，只能做相对比较，不能当绝对中性基准。
+
+## 8. 复现（本地）
+
+```bash
+# 拟合（需要本地 LUT 与样张，均不在仓库里）
+export FUJI_LUT_DIR=/path/to/cube KODAK_LUT_DIR=/path/to/hald
+python tools/em102_looks.py fit      # 或 tools/refit20.py 的新模型
+# 生成对比图
+python tools/em102_looks.py render
+```
+
+## 9. 变更记录
+
+- 2026-12-02 v1：Y 曲线 + Cb/Cr 折线 + 可选六轴；20 卷；240px 报数 1.2–2.9。
+- 2026-12-04 v2：改为线性矩阵 + 单曲线；18 卷；760px 报数 1.7–5.7；补真机 vs 模拟双向验证与 11 张演示图。
