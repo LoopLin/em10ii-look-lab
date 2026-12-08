@@ -21,3 +21,7 @@ gfx-<lut-pack>-v110/
 nohup.out
 quit
 **/__pycache__/
+# 风格拟合产物（只在本机）
+params/
+params_best/
+looks_out/

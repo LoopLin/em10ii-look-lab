@@ -37,7 +37,8 @@
 
 - [`analysis/`](analysis/) —— 选留的分析：合法来源、先例、SD API、M1 探针、验收
 - [`map/`](map/) —— 选留的链路图（当前只有 `preview-chain.md`）
-- [`color/`](color/) —— 选留的色彩校准记录
+- [`color/`](color/) —— 选留的色彩校准记录（含 [`color/EM102-LOOKS.md`](color/EM102-LOOKS.md)：风格拟合方法、中性编号与误差）
+- [`legal/`](legal/) —— 合规说明（含 [`legal/LUT-PROVENANCE.md`](legal/LUT-PROVENANCE.md)：参考 LUT 的来源与“不分发”立场，另有英文版）
 - [`color/HSL-PERMODE-DESIGN.md`](color/HSL-PERMODE-DESIGN.md) —— 2026-11-29 四档常驻 HSL 设计（设计，未构建）
 - [`firmware/`](firmware/) —— `PACKAGES.md`（包台账）与 `FLASH-LOG.md`（刷机日志）
 - [`refs/`](refs/) —— Caduceus / PEN-F 的先例摘要（不是原文）
