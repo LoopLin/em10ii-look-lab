@@ -34,7 +34,7 @@ SU 钩在 tone 上传器 `0x60479960` 内部，上传器只有两个 caller：`0
 | recording | 正常路径经过 | 录像时同样逐帧上传 |
 | compact | 正常路径经过 | 与其它模式共用上传器 |
 
-**但这不是保证。** `docs/map/tone-chain.md` §0 第 8 条与 §7 第 7 条列出可跳过插入点的分支：`0x604799E5`、`0x60479A0A`、`0x60479A18`、`0x60479A1B`；其中后两条是 `beq 0x60479A59` 直接跳到 twin path。`patch_check --reach 0x60479960 0x60479A2B` 对 M1 判 FAIL，正是这两条直接跳过（工具只报这两条 `beq`；文档另列两条 `btst/bne` 形态）。**结论：四条路径在正常路径都会经过；一旦某个模式命中 skip，M1 不会运行，该次拍到的 EXIF 里就没有 `M1ms=` 字段。** 这是复用既有钩子的已知代价，也是本包最大的可达性风险之一。
+**但这不是保证。** `docs/map/tone-chain.md` §0 第 8 条与 §7 第 7 条列出可绕过插入点的分支：`0x604799E5`、`0x60479A0A`、`0x60479A18`、`0x60479A1B`；其中后两条是 `beq 0x60479A59` 直接跳到 twin path。`patch_check --reach 0x60479960 0x60479A2B` 对 M1 判 FAIL，正是这两条直接跳过（工具只报这两条 `beq`；文档另列两条 `btst/bne` 形态）。**结论：四条路径在正常路径都会经过；一旦某个模式命中 bypass，M1 不会运行，该次拍到的 EXIF 里就没有 `M1ms=` 字段。** 这是复用既有钩子的已知代价，也是本包最大的可达性风险之一。
 
 ## 3. 桩的逻辑
 
@@ -390,7 +390,7 @@ print(uc.decode('ascii', 'replace'))
 
 | # | 失败模式 | 会发生什么 | 检测 / 回退 |
 |---|---|---|---|
-| 1 | **口袋从未被真机执行过** | `0x60672C58` 第一次执行就取指异常 / 看门狗复位；表现为开机反复重启或黑屏 | 最大风险。口袋只有模拟器与 L55 静态证据（`docs/analysis/guard-probe-design.md` §9 明确列为未闭合）。回退：拔卡、重新刷 stock 或 RELEASE_v1；相机无持久状态被改 |
+| 1 | **已确认：M1/M1b 都上机且都重启** | `0x60672C58` 第一次执行就取指异常 / 看门狗复位；表现为开机反复重启或黑屏 | 2026-11-23 用户确认两包都上机。对比 stock/RELEASE_v1：M1b = RELEASE_v1 + `0x60479A2C..2F` 3 B 钩位移 + `0x60672C58..0x60672C9E` 70 B 桩；M1 = RELEASE_v1 + 同 3 B + `0x60672C58..0x60672FC8` 880 B 桩。共同点是钩仍跳 `0x60672C58`，而该地址落在 `0x60662000..0x60673000` 装载器不拷贝空档：桩在文件里、运行时不存在 → 首次 tone 上传取指异常 → 重启。**不是读卡失败**；读卡仍未证。 |
 | 2 | 文件 I/O 在逐帧 tone 上传器里阻塞 | live view 卡顿、掉帧，极端情况看门狗 | GUARD 置 1 后不会重入；重启即恢复。若只是卡顿，等一次拍完读 EXIF |
 | 3 | 第一次调用时 SD 还没挂载 | 五条 fopen 全失败，`I=X`、`p` 全 0；写也失败 | 只回答「这个时刻不可用」，不能回答「永远不可用」。本包一次性，不会重试；需要重刷一次或换更晚的钩子（M2） |
 | 4 | 卡是 exFAT | 所有 fopen 失败（`docs/analysis/sd-file-api.md`：exFAT 不支持） | 换 FAT16/32、≤32 GB 卡；结果字段仍会写 |
@@ -407,16 +407,16 @@ print(uc.decode('ascii', 'replace'))
 ### 回退
 
 - 不刷机：删除 `build/M1_sdprobe.*` 即可，源树无其它改动。
-- 已刷：重新刷 `build/RELEASE_v1.BIN`（同基线）或 `<official-firmware>.BIN`；M1 没有写 NVRAM、没有改 bootloader、没有持久化 guard（guard 在 RAM 口袋，断电即失效）。
+- 已刷：重新刷 `build/RELEASE_v1.BIN`（同基线）或 `stock/OLY_E_120_1400_0000_0000.BIN`；M1 没有写 NVRAM、没有改 bootloader、没有持久化 guard（guard 在 RAM 口袋，断电即失效）。
 - 相机侧唯一残留是 SD 根目录可能出现的 `PING.BIN` 不会被创建、`OUT.BIN` 可能被创建（8 B），删除即可。
 
 ## 7. 门与验证
 
 | 门 | 命令 | 结果 |
 |---|---|---|
-| 包体检 | `python tools/audit_beta_pack.py build/M1_sdprobe.BIN` | `[OK]`，len <size>，hook=8414，m0 未改，exit 0 |
-| 二次核验 | `python tools/second_verify.py build/M1_sdprobe.BIN --base <official-firmware>.BIN --allow .tmp/m1allow.json` | PASS（block=0，warn=2）；相对 stock 170 段 / 3490 B；两条 warn 是槽 52/53 非单调（已被 RELEASE_v1 征用，预期）。不带 `--allow` 时仍 PASS，但会多出 20 条 zone 警告（16 条是 M1 桩的差异段、4 条是 RELEASE_v1 既有钩/表；`second_verify` 内置 `KNOWN_ZONES` 不含 `0x60672C20` 口袋，所以用 `--allow` 登记） |
-| 可达性 | `python tools/patch_check.py --reach 0x60479960 0x60479A2B` | **FAIL**，两条 `beq 0x60479A59`（`0x60479A0A`、`0x60479A1B`）可跳过插入点；其余 9 条分支不跳过。继承自 <official-firmware>/RELEASE_v1，`docs/map/tone-chain.md` §0 第 8 条与 §7 第 7 条有记录；不通过加新钩子来「修」 |
+| 包体检 | `python tools/audit_beta_pack.py build/M1_sdprobe.BIN` | `[OK]`，len 69,599,232，hook=8414，m0 未改，exit 0 |
+| 二次核验 | `python tools/second_verify.py build/M1_sdprobe.BIN --base stock/OLY_E_120_1400_0000_0000.BIN --allow .tmp/m1allow.json` | PASS（block=0，warn=2）；相对 stock 170 段 / 3490 B；两条 warn 是槽 52/53 非单调（已被 RELEASE_v1 征用，预期）。不带 `--allow` 时仍 PASS，但会多出 20 条 zone 警告（16 条是 M1 桩的差异段、4 条是 RELEASE_v1 既有钩/表；`second_verify` 内置 `KNOWN_ZONES` 不含 `0x60672C20` 口袋，所以用 `--allow` 登记） |
+| 可达性 | `python tools/patch_check.py --reach 0x60479960 0x60479A2B` | **FAIL**，两条 `beq 0x60479A59`（`0x60479A0A`、`0x60479A1B`）可跳过插入点；其余 9 条分支不绕过。继承自 stock/RELEASE_v1，`docs/map/tone-chain.md` §0 第 8 条与 §7 第 7 条有记录；不通过加新钩子来「修」 |
 | 远跳 | `python tools/patch_check.py --jump 0x60479A2B 0x60672C58 --blob .tmp/m1_build/m1_payload.bin` | PASS |
 | 包内自检 | `python tools/verify_m1.py` | PASS，130 项 |
 

@@ -3,76 +3,53 @@
 > **这份文件只讲"现在是什么样"。**
 > 历史怎么走到这里，不写在这里；旧文档一律冻结（顶部有 `🗄 已冻结` 标记），只作史料。
 > 改结论 = 改这份文件 + 在 §7 留一行墓碑。生效日期：**2026-11-21**。
-> 证据等级：真机 / 模拟 / 静态 / 推理（规则见 `research/06-gates-and-evidence.md`）。
+> 证据等级：真机 / 模拟 / 静态 / 推理（规则见 `EVIDENCE-RULES.md`）。
 
 > ### ⛔ 工作律（2026-11-22 立，优先级最高）
 > **先看懂代码，再写代码；先上模拟器，再上相机。**
-> 任何新功能必须依次完成：①反汇编目标路径 → ②写出代码地图（函数入口 / 数据结构 / 调用点 / 跨区通道）→ ③落进 `docs/map/` → ④模拟器跑**打过补丁**的镜像（必须带 `--patch`）→ ⑤四道门 → ⑥一包一问上机。
+> 任何新功能必须依次完成：①反汇编目标路径 → ②写出代码地图（函数入口 / 数据结构 / 调用点 / 跨区通道）→ ③落进 `docs/map/` → ④模拟器跑**打过补丁**的镜像（必须带 `--patch`）→ ⑤五道门 + 能力回归 → ⑥一包一问上机。
 > 至少要覆盖**开机全过程**（复位向量 → 启动 → 第一次进 ISP/LV）与**快门全过程**（半按 → 全按 → ISP → 写卡），并分清哪步是"一次"、哪步是"每帧"。
 > **"文件里全 FF + 无引用" ≠ "运行时被映射、可执行"**——M1/M1b 两连崩就是这条没证。
 > 全文见 `docs/WORK-LAW.md`。
+> **三台模拟器都要用**（`WORK-LAW.md` §5.1）：内核指令/固件结构的改动 → `libsim` 与 `strict` **同时**过；要读某个字段值 → 先用 `om-emu` 模拟拍摄、从模拟照片的 EXIF/卡文件里读，**不许为读一个数去刷机**；om-emu 还能离线复现补丁导致的崩溃。
+
+> ### 2026-11-30 覆盖块（HSL 标准档冻结；回到 V4 四 look 收口）
+> **现在什么是真的：**
+> - 用户 2026-11-30 明确：**HSL 标准档路线到此为止**，不是永远判死，而是现在不值得继续投入；以后可重启，但不是当前主线。
+> - 卡 `J:` 现在是 **C1**（sha `15570e3c…`）：正常 LV 发灰，**3x 对焦放大整屏橙红/白框**，半按 AF 正常；不能日常用。
+> - 应刷回 **V4**（`build/RELEASE_v4.BIN` sha `f03d9471…`）：V4 能开机、k=1/2/3/4（N 修好）；V/N 仍偏灰，M 低饱和偏粉，P 太暗（Ymed 41.7）。
+> - V4 = L55 tone + B95 matrix/chroma + N key 桩 + UI；不是最终成品。
+> - 外部 caduceus/fishcu 只作结构参考：标准预设走**六轴色控**、10 张 HSL 只在 COLOR；不能拿 PEN-F/E-P7 地址直接改 E-M10 II。
+> **A1 结果（2026-11-30）：** 52B 描述符结构 PASS（13 u32 指针）；四档独立 look FAIL（516/516 曲线恒等，V/N/iE/P 共用 n0/n1，仅 Muted n2/n3），A1 实际=“V/N/iE/P 共用 + Muted 单独”。不再沿 A 做一档一 descriptor。
+> **B1 结果（2026-11-30）：** **NEEDS_REVISION，不是 FAIL**。t280 的“窗口无写”被 qa 推翻（`0x604716C1` 写 base+0xBC、`0x6047F723` 清 +0xBE..0xC8）；E-M10 II 的 17 字窗口语义未证，不能做只读 dump，也不能判 B 死。
+> **下一步：** B1 保留为待证；离线做 C（V4 的 M/P tone/矩阵/色度），不依赖 B；不做 HSL 包；先刷回 V4。
+> 详见 `docs/AGENT-MEMORY.md`、`docs/archive/snapshots/NOW.md`、`docs/color/HSL-PERMODE-DESIGN.md`（冻结史料）。
+
+> ### 2026-11-29 覆盖块（目标改为四档常驻 HSL；旧“一次性/帧绑定”路线作废）
+> **现在什么是真的：**
+> - 目标改为 **标准 V/N/M/P 四档各自一层固定 HSL 偏移**；切到哪档，预览和 JPEG 都用该档的表。不是第五个 look，不是 APP1 一次性，不是 B1 隔张，不是 B2 半按。
+> - 已证：H1 是有效参数口；标准 JPEG 消费 H1 写的 out 表/门（ARM3/4，四档全洋红）；APP1 元数据口（P02C/1）；表 288 B/mask/bit16 结构已知；`ctx+8 & 7` 是档位键（preview-permode 先例）。
+> - 未证：有效表 + 完整门状态稳定跑过；十 bank 指针是否必需；标准 close `0x604B9738` 是否清表/清门；四档选择器未接；预览/JPEG 一致性未在有效表上验收；幂等/回退未实现。
+> - 已判死：A 拍摄 token（t261 PASS_WITH_FINDINGS，静态收益低）；APP1 一次性/B1/B2；四槽 look 对象作为标准档主路线；CC-record；SCPU 邮箱；主 CPU JPEG 编码器。
+> - 设计已写：`docs/color/HSL-PERMODE-DESIGN.md`。首选 H1 A 钩 `0x604B9786`（标准档 `ctx+0x3C0==0`），按 `k=u8[ctx+8]&7` 选 4 张 288 B 表；S0 先只 V 档一张有效表，5 张 JPG+ORF，不重启、P02H、预览/JPEG 同偏移；S0 过了再做 S1 四档。
+> **当前卡：** I: #31（只读 timing v2）；实际 26/36（no-quota 例外）；相机 #31；原厂未动；**没有在卡上的 HSL 效果包**。
+> **下一步：** 只做静态核对 + S0 设计/构建准备；不写表/不开门/不写卡/不刷机，直到用户明确说。
+> 详见 `docs/color/HSL-PERMODE-DESIGN.md`、`docs/color/HSL-TIMING2-RESULT.md`、`docs/color/A-TOKEN-AUDIT.md`。
+
+> ### 2026-11-28 覆盖块（HSL 注入；旧“整条链判死”表述作废）
+> **现在什么是真的：**
+> - APP1 元数据口成立：APP1MARK2 167–169 UserComment `+0x6C=P02C`、`+0x70=1`；APP1 钩必须重放 stock 三条前导。
+> - APP1→ARMED→H1→SEEN 链成立：ARM2 170–173。
+> - H1 是有效参数口：ARM3 174–178 标准 JPEG 强洋红；ARM4 179–183 只开门也四档洋红。**标准 JPEG 确实消费 H1 写的 out 表/门。**
+> - A2（真实表 + publisher A）被 t255 拒：F1 out 守卫可越 64MB 孔径；F2 全局 ARMED 无帧绑定；不上卡。
+> - ARM5 第一张正常、拍完 LV 绿、第二张连续快门/重启：说明“真实表 + 十指针 + 一次性”尚未同时成立。
+> - A11A boot loop 仍真；A11D 的 HSL 桩是死代码（`ARMED=0`），A11B/C/D/T/G/F/U/V/W 的“HSL 导致快门重启”大多作废。
+> - CC-record 判死；CPU→SCPU 邮箱不是 HSL 数据面；主 CPU 无 JPEG 编码器。
+> **现在缺什么：** 写什么（12×28 表 + mask + 十指针）、写给谁（`ctx` 是否等于 `out` 未钉死）、哪一帧写（帧绑定未证）。
+> **当前卡：** I: #29，无新包；相机已手动恢复；原厂未动。**没有“在卡上的 HSL 包”。**
+> 详见 `docs/color/HSL-INJECTION-SEMANTICS.md`、`docs/color/HSL-BASE-A2-AUDIT.md`、`docs/color/HSL-ARM5-FAIL.md`。
 
 ---
-
-> ### 2026-11-24 发行说明
->
-> **发行物没有变**：仍是 `patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；本仓库不包含任何 `*.BIN`。
-> P4.0 的 N `k=0` 实验、P4.1 的卡上 LOOKS loader 都**没有并入发行补丁**；loader 已冻结。
-> 本发行版工具集是 2026-11-22 快照（写卡入口 `tools/flash_gate.py`）；工作区的五道门脚本没有随发行版发布。
-> 详细说明见 `docs/releases/2026-11-24.md`。
-
-> ### 2026-11-26 研究快照
->
-> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
->
-> - **标准档 HSL**：结论从“表没送到”收窄为“HSL 页没被选中”。标准帧 `O=0`，`d3` 的 bit3/bit16 都不置位，consumer/uploader 不执行；不是再填一次表能解决的。
-> - **四槽对象**：设计被判 FAIL（置位门排除标准码、`+0x38` bit28 未采样、没有 d3 位写者）；未构建、未上机。
-> - **A′ 结构包**：真机 boot loop；根因是在 `cmp 0xF00D` 之前无条件调 publisher/写 bit16，开机/LV 帧也执行。已停用。
-> - **B0-P1 探针**：16 张有效记录 `M=FF/O=0`；H1 是标准 HSL 主体，不是 ART 载体，因此不能据此判 ART HSL 死刑。
-> - **B3 设计**：P0 只读 → P1 对象 only → P2 页选择+bit16 → P3 表/mask；只设计，未构建。
-> - **先例**：`om10mi-mods` 的 14 个 look 是 Picture Mode 槽，Color Creator 是独立 12 区 HSL 色轮；不能当 ART HSL 证据。
-> - **验证纪律**：子智能体的离线报告只作假设；每层必须过模拟器 + 定期真机，冲突时以真机为准。
->
-> 详细说明见 `docs/releases/2026-11-26.md` 与 `research/11-hsl-standard-2026-11-26.md`。
-
-> ### 2026-12-01 研究快照
->
-> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
->
-> - **HSL 标准档 per-mode：冻结。** 注意 2026-12-04 的补充：**12 色表本身可用**（复制→改→重指 `0x60600CF8`→换一次图片模式生效），冻结的是"per-mode 常驻 HSL"这条路，不是"12 色表完全没用"。见 §10 与 `docs/plugins/filmkit.md`。
-> - **HSL 标准档 per-mode：冻结。** 2026-11-30 用户决定停止 HSL/G 系列；四档常驻 HSL、A1b slot0、APP1/close 注入都未进入发行。
-> - **A1b slot0 判负（真机）：** 只把 Vivid 52B 块的 slot0 指向 Muted 表，Vivid JPEG 仍是 Vivid，未变成 Muted。标准 JPEG 不消费 `CtxB+0x10` 的 slot0；加载器供表也救不了这个入口。
-> - **Fenykl loader 已验证（真机）：** 同机型 1.4 loader 可安装、正常开机；卡根 `FENYKL.BIN` 能运行，hello 插件写出 `FENYKL.LOG`；`FENYKL.TST` 一次性执行。loader/插件 BIN 不随发行物发布。
-> - **标准 Muted 表入口成立（真机）：** `0x60600CF8`（sRGB）/`0x60600D2C`（AdobeRGB）在 Muted 路径被读取；用插件复制 3088B 表并改 record 后，真机 JPEG 出现局部灰块，证明标准 Muted JPEG 会消费这个指针。
-> - **record 映射未闭环：** 12 个 28B record 不是 12 个独立可视色区；record 0/1 与相邻 LUT transfer 重叠，record 11 几何全 0。`mutedswap2` 的“全 S −256”只让部分色块变灰，不能据此写 recipe。
-> - **下一步：** 只做离线 record 映射（单 record/单轴、避开 0/1/11），不把“改表有效”误写成“12 色可控”；不再刷机。
->
-> 详细说明见 `docs/releases/2026-12-01.md`、`research/14-fenykl-loader-2026-12-01.md`。
-
-> ### 2026-11-29 研究快照
->
-> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
->
-> - **APP1 元数据口成立**：`0x604F8F4E` 重放 stock 三条 + 写 UserComment `+0x6C=P02C`；167–169 真机成立。APP1 在 JPEG 编码后，改不到当前张。
-> - **H1 是有效参数口，标准 JPEG 会消费**：ARM3 写 1 区 `0x7FFF7FFF` + mask/bit16，175–178 强洋红；ARM4 只开门不写表，180–183 四档全洋红。
-> - **“下一帧”不是下一张**：TIMING2 在 H1 入口 `0x604B974D` 全量计数，APP1 后到下一张仍有几百个 H1（203/499/832 等），主要是 LV 帧。A4 的“下一帧注入”不成立。
-> - **ARM5**：全表 `0x3F003F00` + mask/bit16，第 1 张正常，拍完 LV 绿，第 2 张连续快门/重启。不是 288 B 越界；标准 close `0x604B9738` 只在 `0xF00D` 跑，实际 `0xA400`，门一直开着。ARM3/4 五张不循环、ARM5 第二张循环，说明表/十指针/consumer 全路径仍未钉死。
-> - **A 拍摄 token**：S2 在 UI 任务、无 JPEG 配对；`P+0x38` bit28 无正静态证据。作为“可静态断言的 token”判死；不等于运行期绝对不存在。
-> - **新方案**：V/N/M/P 各一张固定 HSL 表，预览和 JPEG 同一张；H1 A 钩 `0x604B9786`，`k=ctx+8&7`；每帧幂等，已是目标状态就跳过；常驻模式内不清门。先做 V 档 S0，不构建/不写卡。
->
-> 详细说明见 `docs/releases/2026-11-29.md`、`research/13-hsl-permode-2026-11-29.md` 与 `docs/color/HSL-PERMODE-DESIGN.md`。
-
-> ### 2026-11-27 研究快照
->
-> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
->
-> - **A3 忙门**：publisher 前读 `0xA1C1CECC & 0xC0000000`，忙则走 stock 返回；真机 96–98 同一次开机三张完整、无重启。只证明“写卡中不重启”，不证明 HSL 生效。
-> - **A7N 标记**：`0x604B9786` 在写卡事务内；117 无标记，118 `E1`（armed=0），119 `E2`（fileif 忙）；062–067 重复同一规律。该入口永远不可能 publish。
-> - **A8/A8B close 探针**：`0x604638C6`、`0x6046405C` 两个 fclose 点都 `close_seen=0`；120–133 反复确认。两者都不是 JPEG close 路径，停止盲试。
-> - **下一步**：静态读文件服务命令分发器 `0x604633A8` 的命令表，找真正的 close 处理函数；找到之前不构建 publish 包、不写卡。
-> - **备选**：若 close 路线仍失败，按工作区 `docs/NOW.md` §7 的备选 1（look 对象载体）/备选 2（consumer 指针）评估，不直接开新包。
->
-> 详细说明见 `docs/releases/2026-11-27.md` 与 `research/12-hsl-publish-close-2026-11-27.md`。
 
 ## 1. 目标
 
@@ -91,9 +68,10 @@
 
 ## 2. 硬规定（每条都付过代价）
 
-1. **一包一根**：所有包只从 `<official-firmware>.BIN`（sha `ff9d3023…`）起，不在上一版上改。
-2. **四道门（本发行版快照）**：`audit_beta_pack.py` → `patch_check.py --reach` → libsim（`verify_l*.py`，`closed:true`）→ `second_verify.py --base stock`。四道全过才许上卡。工作区现行纪律另含模型门、`check_stub_region` 与 `verify_caps` 能力回归；这些脚本未随本发行版发布。
-3. **写卡只走** `tools/flash_gate.py`（发行版快照）；卡上永远保留官方 `<firmware>.BIN`，测试包一律 `<firmware>.BIN`。工作区的 `tools/flash.py` 是串模型门/刷卡账的封装，未随本发行版发布。
+- **未经用户明确指令，不得向 GitHub 推送或提交任何内容**；工作区文档不进仓库（2026-11-22 定）。
+1. **一包一根**：所有包只从 `stock/OLY_E_120_1400_0000_0000.BIN`（sha `ff9d3023…`）起，不在上一版上改。
+2. **五道门 + 能力回归**：`audit_beta_pack.py` → `patch_check.py --reach` → libsim（`verify_l*.py`，`closed:true`）→ `second_verify.py --base stock` → `tools/check_stub_region.py --target T --caller C` → `tools/verify_caps.py --bin build/XXX.BIN` 必须 `CAPS_OK n/n`。缺一不上卡。
+3. **写卡只走** `python tools/flash.py --pkg <BIN> --card N`（串模型门→刷卡→flash_gate）；卡上永远保留官方 `E1200001.BIN`，测试包一律 `E1209999.BIN`。
 4. **复审+审计后可直接写卡**（用户 2026-11-21 定）；不再逐包请示。
 5. **地址换算唯一**：`RAM = 0x60021020 + payload_index`；`container_offset = 32 + (RAM − 0x60021020)`。
 6. **每个结论标证据等级**；"模拟通过" ≠ 真机闭环。
@@ -127,12 +105,12 @@
 - 用户在 L55 上目测：**OLED 预览与直出 JPEG 只剩细微差别**（不再有色调/饱和度的明显分歧）。
 - 证据等级：**真机（用户目测）**，不是像素级比对；正式验收仍以 `docs/analysis/acceptance-22.md` 的"预览 vs 成片同框"一项为准。
 - 机制侧已知：预览走 `0x6046EDC0 → 0x6046EAAF` 兜底，会完整跑一遍模式应用（tone/矩阵/色度都吃我们改的数据），所以“预览跟着变”是必然；**我们没有为预览单独打补丁**。
-- **2026-11-24 更新**：CPU→ISP 路径中没有显示专用 gamma / 3D LUT / 环境光增益；残余差异来自 look 曲线块的两条装配路径，以及 LV 帧未清零的五拨盘弯曲。仍不是像素级一致；不再为预览单独刷机。
+- 残余的"细微差别"最可能来自显示侧（屏幕亮度/色温与 JPEG 编码之后的一级处理），不是我们链路上的偏差；此判断为**推理**，未验证。
 
 ## 4. 已判死（不要再试）
 
 - **12 区 HSL 按档独立**：安装点 `0x604B97F8` 只在 `ctx+0x10==3` 的 ART 流水线被调，标准帧共用 n0/n2n3。
-- **六轴 `W+0x6C` 24 B**：对标准帧不被消费（L18，四档色相 91/90/85/90）。
+- **六轴运行时块 `W+0x6C` 24 B**：对标准帧不被消费（L18，四档色相 91/90/85/90）。
 - **键表插槽 `0x60601EC4`**：插入破坏派发，ART1 切档重启。
 - **cell 路由**：`0x604AA276` 建对象时硬写 key=2，选择器永远返回默认块。
 - **FF 洞当代码区**：`0x601F8400` 运行时被清零（开机循环）。
@@ -156,8 +134,8 @@
 - L39（sha `27f306b4`）= L38 + M/P 小步修正。真机（PB210134–137）相对目标：**V 1.6/4.4、M 1.0/2.7、P 1.3/3.3（均值/最大）——三档全部进入验收线**，tone 轴（除 N）收口。
 - L39 的数值同时确认：`tone256` 目标 + 弯曲关闭 + 27 节点样条这条链是自洽的；同一目标重复两轮残差都在 ±2 内。
 - N 档根因（`docs/analysis/n-key-source.md`）：key 由 `ctx+8..0xB` 构成、由 `0x6048340E` 从「模式参数记录 src」搬入；**Vivid 与 Natural 的 src 头 4 字节都是 `00 00 01 00`**，且 key=1 与 key=2 选到的参数块逐字节相同（n4≡n0、n5≡n1）⇒ 原厂这两项的成像本来就一样，差别只在 EXIF。
-- key 探针 `build/<firmware>.BIN`（sha `5b8b719e…`）已备好未上卡：SD 桩抓 `ctx+0x424/427/42B/42E/42F/430` 写进 EXIF `0x61894C90..`，判读同 `tools/read_probe.py`；Vivid/Natural 各拍一张即可锁定区分字节。
-- 弯曲拨盘探针 `build/<firmware>.BIN`（sha `d9e7319…`）已备好未上卡：EXIF 载荷 52 B（dial_p/dial_m/valid/ptr/S/model/sum32），钩点 `0x604B9EBF`；判读用 `tools/read_dial_probe.py`，文档 `docs/analysis/dial-probe.md`。
+- key 探针 `build/L40_keyprobe.BIN`（sha `5b8b719e…`）已备好未上卡：SD 桩抓 `ctx+0x424/427/42B/42E/42F/430` 写进 EXIF `0x61894C90..`，判读同 `tools/read_probe.py`；Vivid/Natural 各拍一张即可锁定区分字节。
+- 弯曲拨盘探针 `build/L37_dialprobe.BIN`（sha `d9e7319…`）已备好未上卡：EXIF 载荷 52 B（dial_p/dial_m/valid/ptr/S/model/sum32），钩点 `0x604B9EBF`；判读用 `tools/read_dial_probe.py`，文档 `docs/analysis/dial-probe.md`。
 - N 档仍未解决：L34 的 `0x605E9CCC 01→02` 上卡后 Natural 依旧 `k=1`；全镜像按该绝对地址零引用 ⇒ 那张表不是 key 来源（或运行时被重写）。追查交 `n-key-writer` 子智能体（`docs/analysis/n-key-source.md`）。
 - 弯曲拨盘值：`dial-probe` 子智能体在做 EXIF 探针包 `L37`，用来把四档拨盘读出来（`docs/analysis/dial-probe.md`）。
 - 判读工具：`tools/judge_chart.py`（Otsu + 黑框 + 排除两侧刻度 + 区域中位数；旧 `chart_sample.py` 已弃用）。
@@ -190,17 +168,25 @@
 - 判定：y→z 的组合关系不是简单重算就能保住的（z 段斜率与 y 的耦合另有约束），这条改法**不可用**。
 - 处置：已回滚到 L55（sha `b5fb48e3`）；色度不再上机迭代，V 的 5.82 作为已知限制进验收。
 
-## 6. 卡上现状
+## 6. 卡上现状（2026-11-24）
 
-- 卡上包：**`build/RELEASE_v1.BIN`**，sha256 `0b08a232cee544c5…`（2026-11-22 00:52 写入 `<CARD>/DCOLYMP/<firmware>.BIN`；`<firmware>.BIN` 未动）。
+- 卡 **L:**；`L:\DCOLYMP\E1200001.BIN` 仍是官方 v1.4，`ff9d302318ecf6e06c0b31c181fc6a185e93623e819749db31cec7977fa92052`，**未动**。
+- `L:\DCOLYMP\E1209999.BIN` 当前是 **P0S-0B**：`9d47f519762c892f6fd3070241d7fe54c087bc3da7efb4b2491e7a511f6b65e7`。它只记录半按键码，不读卡、不 apply。
+- 额度：**7/12**（第 7 张为 P0S-0B，`--no-quota`；正式 used 仍 7/12）。
+- 相机当前跑 P0S-0B；**四档 look 不在机内**。P40b/T0bA/P0/P0b/P0S-2 都不在卡上；P0S-2 从未上卡。
+- 卡上 LOOKS loader 支线已冻结，见 `docs/plans/SIDE-PLAN.md`；恢复四档 look 需用户明确指令。
+
+### 旧记录（2026-11-23，已过期，勿引用）
+
+- 卡上包：**`build/RELEASE_v1.BIN`**，sha256 `0b08a232cee544c5…`（2026-11-23 00:21 写入 **`L:\DCOLYMP\E1209999.BIN`**；卡已从 J: 换到 **L:**；`E1200001.BIN` 未动）。
 - **从原厂 stock 一次构建**（`tools/build_release.py`）：b90 基础设施 → 四张 tone 表 / 四套矩阵 / 四块色度（取 L55 最终值）→ N 槽 `0x605E9CCC=02`、弯曲门 `0x604B9F1F=CA`、兜底表 `0x604B9D1A→0x605DB144` → 主菜单与 SCP 条改名（`ui_names` / `ui_names2`）。
 - 审计 `tools/verify_release.py`：block0 与 L55 **逐字节相同**、block1 只差 UI、block2 相同；改动 2625 B **全部在白名单内**（钩子/桩/指针表/表/单字节），closed=True。
 - 门：audit PASS（warn=6）、second_verify PASS、五处 reach PASS。
 
 | 文件 | 内容 | sha |
 | :-- | :-- | :-- |
-| `<CARD>/DCOLYMP/<firmware>.BIN` | 官方 v1.4，永不改动 | `ff9d3023…` |
-| `<CARD>/DCOLYMP/<firmware>.BIN` | **L40**（key 探针，V/N 对比用） | `5b8b719e…` |
+| `I:\DCOLYMP\E1200001.BIN` | 官方 v1.4，永不改动 | `ff9d3023…` |
+| `I:\DCOLYMP\E1209999.BIN` | **L40**（key 探针，V/N 对比用） | `5b8b719e…` |
 
 ---
 
@@ -250,20 +236,27 @@
 
 ## 9. 只读参考（这几份仍然准确）
 
-- `docs/README.md` —— 发行树文档入口
-- `METHOD-efficiency.md` —— 四道门、直接写卡规则、效率纪律
-- `research/06-gates-and-evidence.md` —— 证据分级判据（含"预览≠成片"）
-- `analysis/m1-probe.md`、`analysis/acceptance-22.md` —— 事故与验收记录
-- `firmware/PACKAGES.md` —— 包的历史账本
-- `map/preview-chain.md`、`color/hw-calibration-2026-11-21.md` —— 选留的链路图与色彩记录
+- `HANDOFF-CURRENT.md` —— **给下一代的交接**（现状 / 卡上 / 仓库 / 重建链 / 下一步三条）
+- `ROADMAP-longterm.md` —— 路线图 A–F（结构改造 / 收尾 / 成像遗留 / 先例 / 生态 / 工程化）
+- `EVIDENCE-RULES.md` —— 证据分级判据（含"预览≠成片"）
+- `METHOD-efficiency.md` —— 五道门 + 能力回归、直接写卡规则、效率纪律
+- `map/dead-zones.md` —— 四个"看着是空、其实会炸"的区域
+- `HANDOFF-S4.md` —— **技术底稿**（地址表 / 容器格式 / 通道清单）；其"现状"部分已失效
+- `firmware/successes/README.md`、`firmware/failures/README.md` —— 包的历史账本
+- `color/INDEX.md`、`map/INDEX.md` —— 结构图与色彩文档的分组索引
 
-> `HANDOFF-S4.md`、`HANDOFF-S5.md`、`STATUS-2026-11-*`、`SUMMARY*`、`s??` 实验记录、`reports/` 均不在发行树中；它们只作工作区/git 历史，不随发行版发布。
-> 包级历史见 `docs/firmware/PACKAGES.md`（A 段结论表 + B 段流水）。
+其余（`STATUS-2026-11-*`、`HANDOFF-S1..S5`、`PLAN-*`、`SUMMARY*`、`s??` 实验记录）**已冻结**，只作历史。
 
-## 10. 2026-12-04 插件路线：颜色通道定稿
+> 包级历史见 `docs/firmware/PACKAGES.md`（A 段结论表 + B 段流水）；基准对比用 `tools/compare_baseline.py`（新拍 / 原厂四档 / 参考 look 目标 三列）。
 
-- **可写**：影调曲线（`0x605DF34E` + Portrait 五张）、色彩矩阵（三张 wb base，`N = R·B`）、六轴（四档 24 B）、弯曲门（`0x604B9F1F`）。
-- **有条件**：十二色表必须"复制→改→重指→换一次图片模式"；原地写在真机 12 张里只有 2 张生效。
-- **不可写**：每档私有的一级 tone（Muted 的抬黑压白）、ART 数据集指针、预设矩阵表 `0x605ECECA`。
-- **插件成品 `filmkit`**：菜单一行 `Film`（Original + 11 卷），33,472 B / sum `0xa37c54e7`；不随仓库发行，只记录行为与恢复方式（[`plugins/filmkit.md`](plugins/filmkit.md)）。
-- **验证**：11 卷真机 vs 模拟逐块 ΔE00 **2.3–5.7**，交叉匹配对角全胜（[`color/EM102-LOOKS.md`](color/EM102-LOOKS.md) 第 6 节）。
+---
+
+## 10. 2026-12-05 深夜：当前下一步（给明早的自己）
+
+1. **HSL 实验 A（10 分钟，不刷机）**：卡根放 `plugins/hsl12/build/em10ii/FENYKL.BIN`（sum `0x78d6bff0`），按 `docs/plans/2026-12-05-hsl12-experiment.md` 走 off/sat/hue/both 四张色卡；彩色块 ΔE00 ≥3 且中性 <1.5 = 链路读表。
+2. 同日可选：block01 entry0/entry69 的 nibble 流试解（换皮格式化）。
+3. 产品件 1：EXIF 卷名 + 菜单卷信息卡。
+
+> **12-05 晚更新**：A2（选卷持久化）已真机通过——日志 `CF0 saved seq 1` → 重启 `cfg applied 1` → `film 8` 恢复。可从待办里划掉。
+4. **A8 22 场景验收**（每场景四档各一张，人工过一遍）——"成熟产品"的硬门槛，优先于扩卷库。
+5. **A9 稳定性**（开关机 ×20 / 连拍 ×100 / 四档来回 ×50，无死机花屏）。

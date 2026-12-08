@@ -1,5 +1,9 @@
 # 代码来源审计与协议结论（2026-11-22）
 
+> **2026-11-30 决定：全仓库统一 GPL-3.0（含代码/补丁），文档 CC BY 4.0。**  
+> 本文旧的 “Apache-2.0” 结论已被取代；GPL-3.0 与 MIT/Apache/GPL 来源的兼容边界见 `docs/archive/handoffs/HANDOFF-GITHUB.md` §9。  
+> `tools/oly_container.py` 仍保留 Apache-2.0 例外（见 NOTICE）。
+
 > 目的：回答"我们用哪个开源协议"。方法是对比本仓库 `tools/*.py` 与三个第三方来源的**规范化 12-token shingle Jaccard 相似度**（去注释、去空白、小写），并额外做字节级 sha256 比对。
 > 工具：`tools/license_audit.py`（可重跑）。
 
@@ -57,7 +61,7 @@
 3. MIT 的 om-emu 与 Apache-2.0 完全兼容（保留其版权声明即可）；
 4. Apache-2.0 带专利授权与 NOTICE 机制，正好承载我们已有的一张第三方表。
 
-**为什么最终选 GPL-3.0**：审计确认无 GPL 代码（最长公共 token 串 0.005，仅共享词汇），Apache-2.0 → GPL-3.0 单向兼容；代价只是必须保留 `oly_container.py` 的 Apache 署名与 NOTICE，并把许可写成 GPL。选它是项目理念（衍生作品保持开源），不是法律必需——若将来要换成 Apache-2.0，同样可行。
+**如果坚持 GPL-3.0**：技术上也可行（Apache-2.0 → GPL-3.0 单向兼容），但必须保留 `oly_container.py` 的 Apache 署名与 NOTICE，且会给使用者"这是 GPL 生态衍生"的错误暗示。**不推荐。**
 
 **明确不采用的**：MIT（丢专利授权）、CC0（放弃署名）、AGPL（与"本地工具"性质不符，且会吓退使用者）。
 

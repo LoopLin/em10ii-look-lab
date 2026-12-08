@@ -1,5 +1,8 @@
 # 法律 / 版权 / 侵权风险审计（2026-11-22）
 
+> **2026-11-30 决定：全仓库统一 GPL-3.0（含代码/补丁），文档 CC BY 4.0。**  
+> 本文第 1 节旧的 “Apache-2.0” 建议已被该决定取代；冲突时以 `docs/archive/handoffs/HANDOFF-GITHUB.md` §9 和根 `LICENSE` 为准。
+
 > 范围：即将发布的发行版（白名单 35 份文档 + `tools/*.py` + `patches/RELEASE_v1.patch`）。
 > 方法：关键词扫描（`docs/` 全库 vs 白名单）、代码来源比对（`tools/license_audit.py`，791 个参照文件）、以及发行步骤的合法性推演。
 > 本文不是法律意见。
@@ -16,7 +19,7 @@
 | Apache 归属 | `tools/oly_container.py` 相似度 1.000 | 文件头署名 + NOTICE 第 1 条 | 已处置 |
 | 商标（文件名/预设名） | look 名改为 `look-01..04` | 发行版一律中性名 | 低 |
 | 商标（正文描述性提及） | 白名单内 **52 处 / 11 份文档** | 保留"风格参考"表述 + README 声明 | 中低 |
-| 措辞（解析/跳过/解除） | 全库 273 处；白名单 8 处 | `scrub_release.py` 改为"解析/跳过/调整"，**已归零** | 已消除 |
+| 措辞（破解/绕过/解锁） | 全库 273 处；白名单 8 处 | `scrub_release.py` 改为"解析/跳过/调整"，**已归零** | 已消除 |
 | 个人路径/隐私 | 白名单 **0 处** | 已清理 | 已消除 |
 | 长 hex / 固件片段 | 白名单 8 处 ≥40 字符 | 脚本替换为 `<hex omitted>` | 已消除 |
 | 照片内第三方品牌 | 照片**不进包** | 无 | 已消除 |
@@ -47,7 +50,7 @@
 | 类别 | 全库 | 白名单 | 洗后 |
 |---|---:|---:|---:|
 | 商标词 | 1015 / 155 文件 | 52 / 11 文件 | 52（保留描述性） |
-| 解析类措辞 | 273 / 96 文件 | 8 / 6 文件 | **0** |
+| 破解类措辞 | 273 / 96 文件 | 8 / 6 文件 | **0** |
 | 固件/镜像引用 | 2332 / 545 文件 | 288 / 30 文件 | 266（仅文件名） |
 | 个人路径 | 17 / 8 文件 | **0** | 0 |
 | 商业 LUT 引用 | 102 / 33 文件 | 11 / 3 文件 | 11（仅文字） |
@@ -55,7 +58,7 @@
 
 ### 3.3 发行版不含的内容
 
-`<official-firmware>/`、`S1_backup/`、`build/*.BIN`、`photos/`、`refs/`（整目录）、`.tmp/`、`gfx-eterna-55-3d-lut-v110/`、`analysis/*.decoded.bin`。
+`stock/`、`S1_backup/`、`build/*.BIN`、`photos/`、`refs/`（整目录）、`.tmp/`、`gfx-eterna-55-3d-lut-v110/`、`analysis/*.decoded.bin`。
 
 ---
 
@@ -74,8 +77,8 @@
 ## 5. 发行前必做（已并入 UPLOAD-CHECKLIST v2 §8）
 
 1. `python tools/license_audit.py` → 无 >0.15 新条目；
-2. `python tools/scrub_release.py` 逐份处理白名单文档 → 解析类词 0、个人路径 0、长 hex 0；
-3. `LICENSE` = GPL-3.0 全文，`NOTICE` = 五条；
+2. `python tools/scrub_release.py` 逐份处理白名单文档 → 破解类词 0、个人路径 0、长 hex 0；
+3. `LICENSE` = Apache-2.0 全文，`NOTICE` = 五条；
 4. README 顶部声明 + 四条已知限制；
 5. 目标目录 `du -sh` < 80 MB，零 `*.BIN/*.ORF/*.JPG/*.cube`。
 
@@ -83,10 +86,9 @@
 
 ## 6. 协议最终决定
 
-- **代码 / 工具 / 补丁：GNU General Public License v3.0**
+- **代码 / 工具 / 补丁：Apache License 2.0**
 - **文档：CC BY 4.0**
-- 审计结论：无 GPL 代码；唯一衍生物来自 Apache-2.0（fishcu），Apache→GPL 单向兼容，保留其署名与 NOTICE。
-- 决定过程：2026-11-22 先按「同许可最省事」改为 Apache-2.0；同日用户决定改回 GPL-3.0（理由：希望衍生作品保持开源）。技术上两者都可行，最终以 GPL-3.0 发布。
+- 原因：唯一衍生物来自 Apache-2.0（fishcu），同许可发布最干净；无 GPL 代码；专利授权与 NOTICE 机制都具备。
 
 ## 代码来源深审计（2026-11-22，`tools/legal_audit_deep.py` 实测）
 
@@ -111,14 +113,3 @@
 - 白名单 39 份文档中 22 份命中「商标词」共 52 处（描述性使用）、风险措辞 11 处（集中在
   `UPLOAD-CHECKLIST.md` 这份"禁用词清单"里）、绝对路径 3–11 处；发行版已用
   `tools/scrub_release.py` 逐份清洗（个人路径/长 hex 归零，商标词按指代性使用保留）。
-
-## 补充：派生数据与卡上插件（2026-12-04）
-
-| 风险项 | 现状 | 处置 | 评级 |
-|---|---|---|---|
-| **拟合出的参数本身**（tone 曲线来自商业 LUT 的拟合结果） | 仓库内不含任何参数文件或 `FENYKL.BIN`；只在文档里描述方法 | 只发"生成器 + 复现步骤"，用户自备 LUT 与照片在本地生成；与 Jakob 的 `generated/recipes/` 同做法（他也 gitignore） | 中 |
-| **卡上插件 BIN 的分发** | 未分发 | 不随仓库、不随 Release 发 BIN；文档只写行为、地址与恢复方式 | 中 |
-| **loader 二进制** | 属上游 `atx/fenykl`（MIT） | 只给来源与做法，不代发 | 低 |
-
-依据：同类项目 `caduceus-ep7` 明写「Never distribute OM firmware」；`atx/fenykl` 只发补丁器；
-`e120_lab` 的 `RIGHTS-AND-PROVENANCE.md` 声明"源码哈希不构成再分发许可"。我们与这三者保持一致。

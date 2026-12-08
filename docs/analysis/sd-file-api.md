@@ -3,9 +3,9 @@
 目标：在**本机 E-M10 II（E120，v1.4）**固件里找到「SD 卡文件读写」的函数入口，
 为「刷一次机，之后靠卡上文件迭代」选一个**安全、够高、别人也在用**的调用面。
 
-- 材料：`<decoded-image>.bin`（blk0，payload 已 XOR 0xFF 还原）
+- 材料：`analysis/00_0100_40300020.decoded.bin`（blk0，payload 已 XOR 0xFF 还原）
 - 地址规则：`RAM = 0x60021020 + payload_offset`（`docs/STATUS.md` 规则 5），本文所有地址都是 RAM 地址
-- 指令索引：`.tmp/pv_idx.txt`（<size> 条，覆盖 `0x60021020..0x610B181B`）
+- 指令索引：`.tmp/pv_idx.txt`（3,567,449 条，覆盖 `0x60021020..0x610B181B`）
 - 工具：`tools/find_file_api.py`（本次新建，见 §1.3）
 - 全程离线：没有连相机、没有碰 I:/J:、没有改动任何既有文件
 
