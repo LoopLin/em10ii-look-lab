@@ -24,7 +24,8 @@
 - [`release/UPLOAD-CHECKLIST.md`](release/UPLOAD-CHECKLIST.md) —— **仓库结构与发布规则（现行）**
 - [`release/RELEASE-CHECKLIST.md`](release/RELEASE-CHECKLIST.md) —— 正式包验收判据
 - [`release/PACKAGING-REPORT-2026-11-22.md`](release/PACKAGING-REPORT-2026-11-22.md) —— 2026-11-22 打包记录（历史；路径以本文为准）
-- [`releases/2026-11-27.md`](releases/2026-11-27.md) —— 最新研究快照（发行物未变）
+- [`releases/2026-11-29.md`](releases/2026-11-29.md) —— 最新研究快照（发行物未变）
+- [`releases/2026-11-27.md`](releases/2026-11-27.md) —— 上一版研究快照
 - [`releases/2026-11-26.md`](releases/2026-11-26.md) —— 上一版研究快照
 - [`releases/2026-11-24.md`](releases/2026-11-24.md) —— 上一版发行说明
 - [`releases/README.md`](releases/README.md) —— 发行历史索引
@@ -35,6 +36,7 @@
 - [`analysis/`](analysis/) —— 选留的分析：合法来源、先例、SD API、M1 探针、验收
 - [`map/`](map/) —— 选留的链路图（当前只有 `preview-chain.md`）
 - [`color/`](color/) —— 选留的色彩校准记录
+- [`color/HSL-PERMODE-DESIGN.md`](color/HSL-PERMODE-DESIGN.md) —— 2026-11-29 四档常驻 HSL 设计（设计，未构建）
 - [`firmware/`](firmware/) —— `PACKAGES.md`（包台账）与 `FLASH-LOG.md`（刷机日志）
 - [`refs/`](refs/) —— Caduceus / PEN-F 的先例摘要（不是原文）
 

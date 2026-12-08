@@ -35,6 +35,19 @@
 >
 > 详细说明见 `docs/releases/2026-11-26.md` 与 `research/11-hsl-standard-2026-11-26.md`。
 
+> ### 2026-11-29 研究快照
+>
+> **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
+>
+> - **APP1 元数据口成立**：`0x604F8F4E` 重放 stock 三条 + 写 UserComment `+0x6C=P02C`；167–169 真机成立。APP1 在 JPEG 编码后，改不到当前张。
+> - **H1 是有效参数口，标准 JPEG 会消费**：ARM3 写 1 区 `0x7FFF7FFF` + mask/bit16，175–178 强洋红；ARM4 只开门不写表，180–183 四档全洋红。
+> - **“下一帧”不是下一张**：TIMING2 在 H1 入口 `0x604B974D` 全量计数，APP1 后到下一张仍有几百个 H1（203/499/832 等），主要是 LV 帧。A4 的“下一帧注入”不成立。
+> - **ARM5**：全表 `0x3F003F00` + mask/bit16，第 1 张正常，拍完 LV 绿，第 2 张连续快门/重启。不是 288 B 越界；标准 close `0x604B9738` 只在 `0xF00D` 跑，实际 `0xA400`，门一直开着。ARM3/4 五张不循环、ARM5 第二张循环，说明表/十指针/consumer 全路径仍未钉死。
+> - **A 拍摄 token**：S2 在 UI 任务、无 JPEG 配对；`P+0x38` bit28 无正静态证据。作为“可静态断言的 token”判死；不等于运行期绝对不存在。
+> - **新方案**：V/N/M/P 各一张固定 HSL 表，预览和 JPEG 同一张；H1 A 钩 `0x604B9786`，`k=ctx+8&7`；每帧幂等，已是目标状态就跳过；常驻模式内不清门。先做 V 档 S0，不构建/不写卡。
+>
+> 详细说明见 `docs/releases/2026-11-29.md`、`research/13-hsl-permode-2026-11-29.md` 与 `docs/color/HSL-PERMODE-DESIGN.md`。
+
 > ### 2026-11-27 研究快照
 >
 > **发行物仍未变**：`patches/RELEASE_v1.patch`，成品 sha `0b08a232…cafad`；没有新 BIN。
