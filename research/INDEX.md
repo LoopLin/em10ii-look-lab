@@ -51,6 +51,7 @@ EP7 / PEN-F 这类项目真正有价值的部分，不只是最终补丁，而�
 | 11 | [标准档 HSL：页没被选中](11-hsl-standard-2026-11-26.md) | 为什么改表不生效？四槽/A′ 为什么失败？ | 结论已定，补丁未做 |
 | 12 | [HSL 发布时机：A3 稳、close 未命中](12-hsl-publish-close-2026-11-27.md) | 写卡后能不能 publish？为什么两个 close 点都不对？ | 探针结论，发布点未找到 |
 | 13 | [HSL 标准四档：从一次性到常驻](13-hsl-permode-2026-11-29.md) | 为什么“下一帧注入”不成立？四档常驻表怎么设计？ | 设计已收口，S0 未构建 |
+| 14 | [fenykl loader、标准 Muted 表入口与 record 边界](14-fenykl-loader-2026-12-01.md) | 同机型 loader 能否用？标准 Muted 表入口是否活？12 record 能否独立控色？ | loader/入口已证；record 映射未闭环 |
 
 ## 读法
 

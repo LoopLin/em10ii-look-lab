@@ -1,5 +1,7 @@
 # 鸣谢与方法参考
 
+> English version: [`ACKNOWLEDGEMENTS.en.md`](ACKNOWLEDGEMENTS.en.md).
+
 本项目站在一批公开逆向、模拟器和相机工具项目的肩膀上。这里写清楚**参考了什么**、**没有拿什么**，以及**哪些东西不能跨机型照搬**。
 
 > 原则：只借方法、数据结构、测试纪律和产品形态；**不复制外部代码、固件、LUT、照片或大段字节**。跨机型地址一律不搬。
@@ -10,13 +12,24 @@
 
 ### atx/fenykl
 
-- 仓库：<https://github.com/atx/fenykl>
+- 仓库：<https://github.com/atx/fenykl>（commit `8c4052163aef8e23bbd625bba8a878eb1c0c311a`）
 - 参考了什么：
-  - 同机型 loader + 卡上插件（`FENYKL.BIN` / `FENYKL.TST`）的一次性加载与“删文件回 stock”的恢复边界；
-  - R/B swap 的**无 hook 色彩矩阵重指**思路：CAS、关中断、uncached alias、restore；
-  - `plugin.toml` 的 capability/body 组织方式。
-- 没有拿什么：没有复制它的 loader、插件代码或任何地址；没有把它的实验性基础设施接进本仓库。
-- 许可：仓库未写统一许可证，使用前需向作者核实；本仓库目前只参考思路。
+  - 同机型 loader + 卡上插件（`FENYKL.BIN` / `FENYKL.TST`）的一次性加载、启动门控与“删文件回 stock”的恢复边界；
+  - `plugin.toml` 的 target/capability/body 组织，以及 CPU0 hook/slot 的权限边界；
+  - R/B swap 的**无 hook 色彩矩阵重指**思路：CAS、关中断、uncached alias、restore、owner 冲突回退。
+- 实际验证：2026-12-01 在本项目 E-M10 II 1.4 上安装 loader，并用一个最小 hello 插件验证 `FENYKL.LOG` 落盘与恢复；没有把 loader 或插件 BIN 放进发行仓库。
+- 没有拿什么：没有复制、分发它的源码、loader/插件代码或二进制；loader patch 只用于本机一次性安装验证，不随本仓库分发；没有把它的实验性基础设施接进本仓库。
+- 许可：**MIT**，Copyright (c) 2026 Josef Gajdusek；根 `LICENSE` 已核验。
+
+### Jakob-zett/olympus-film-recipes-lab（同机型 1.4 先例）
+
+- 仓库：<https://github.com/Jakob-zett/olympus-film-recipes-lab>
+- 参考了什么：
+  - `e120_lab/COLOR-AXES.md` 对 12 个 28B record 的拆解：native builder `0x604B93D8` 处理 `+12/+14/+16` 的 H/S/L，写输出 `+18/+20/+22`；
+  - record 0/1 与相邻表 owner 的超长 LUT transfer 重叠、record 11 几何全 0、12 个色名不能直接搬到 E120 的限制；
+  - `FILM-RECIPES.md` 的 Grainy Film 宿主/ Muted 降级宿主、recipe 字段与“同一时刻只开一个”的产品形态。
+- 实际使用：本项目只把上述结论作为**静态地图和实验判据**；`mutedswap` 的 pointer swap 与单 record 探针是独立实现。没有复制它的插件源码、LUT、配方或图片。
+- 许可：仓库根 `LICENSE` 路径当前返回 404；其 `COLOR-AXES.md`/`record_domains.py` 文件头标 SPDX `MIT`。使用前需向上游确认根许可；本仓库只以摘要/事实数据形式参考，未复制代码。
 
 ### Meghnus/oly-truepic-harness
 
@@ -106,7 +119,8 @@
 - E-P7 的 HSLFX 整平台、EP7MOD 协议、grain 配方；
 - PEN-F 的 COLOR job 布局/HSL 实现；
 - E-M10 Mark I 的 UI 菜单索引表、ART/Color Creator 槽位布局；
-- fenykl 的 loader/插件代码（只借模式）；
+- fenykl 的 loader/插件代码与二进制（只借接口/模式，未打包）；
+- Jakob-zett 的插件源码、12 套 recipe、LUT 与图片（只借公开结论/地址事实）；
 - 任何外部仓库的固件、解码结果或大段字节；
 - 任何实拍照片、个人路径、设备序列号。
 

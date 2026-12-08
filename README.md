@@ -22,7 +22,7 @@
 > **2026-11-26 研究快照**
 >
 > 发行物仍未变；本轮只更新研究结论，没有新 BIN。标准档 HSL 的瓶颈已收窄为“页选择 + 拍摄帧判别”，四槽对象 FAIL、A′ boot loop、B0-P1 的 H1 不是 ART 载体；B3 只做了设计。
-> 参考过的公开项目与“没有拿什么”见 `ACKNOWLEDGEMENTS.md`。
+> 参考过的公开项目与“没有拿什么”见 `ACKNOWLEDGEMENTS.md`（English: `ACKNOWLEDGEMENTS.en.md`）。
 > 详细说明见 `docs/releases/2026-11-26.md`。
 
 ## ⚠️ 上机前先看这四条（别踩坑）
@@ -45,7 +45,7 @@
 - `LOOKS.md` —— 四款外观**实际长什么样、适合什么场景**，以及为什么菜单里保留业界通用的风格名。
 - `research/INDEX.md` —— **研究笔记**：失败与决策记录（M1/M1b、预览、HSL、loader、半按、门禁、N k 值、LOOKS、门 A、HSL 表）；不是教程。
 - `AI-DISCLOSURE.md` —— 本项目哪些部分由 AI 辅助生成，证据等级如何读。
-- `ACKNOWLEDGEMENTS.md` —— 参考过的公开项目、参考了什么、没有拿什么（含跨机型“不要搬”清单）。
+- `ACKNOWLEDGEMENTS.md` / `ACKNOWLEDGEMENTS.en.md` —— 参考过的公开项目、参考了什么、没有拿什么（含跨机型“不要搬”清单；中英文）。
 - `SAFETY.md` —— 上机前必须读：适用机型、变砖风险、恢复步骤。
 - `docs/firmware/PACKAGES.md` —— 每个包改了什么、成没成、为什么败。
 
@@ -68,7 +68,7 @@
 | `docs/dev/` | 历史开发资料（不随发行流程更新）。 |
 | `research/` | **研究笔记**：11 篇失败与决策记录（不是教程、不是固件）。入口 `research/INDEX.md`。 |
 | `assets/` | 自制的色卡与灰阶 ramp 图，用于验收对比；不含任何实拍照片。 |
-| 根目录 | `README`、`SAFETY`、`QUICKSTART`、`LOOKS`、`LICENSE`、`NOTICE`、`AI-DISCLOSURE`、`ACKNOWLEDGEMENTS`。 |
+| 根目录 | `README`、`SAFETY`、`QUICKSTART`、`LOOKS`、`LICENSE`、`NOTICE`、`AI-DISCLOSURE`、`ACKNOWLEDGEMENTS`、`ACKNOWLEDGEMENTS.en.md`。 |
 
 ## 已知限制（三条）
 

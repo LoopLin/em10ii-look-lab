@@ -7,6 +7,7 @@
 ### 用户先读
 
 - [`../README.md`](../README.md) —— 项目入口、四条上机提醒、已知限制
+- [`../ACKNOWLEDGEMENTS.md`](../ACKNOWLEDGEMENTS.md) / [`../ACKNOWLEDGEMENTS.en.md`](../ACKNOWLEDGEMENTS.en.md) —— 鸣谢与方法参考（中/英）
 - [`../SAFETY.md`](../SAFETY.md) —— 适用机型、变砖风险、恢复步骤
 - [`../QUICKSTART.md`](../QUICKSTART.md) —— 五步上手
 - [`../LOOKS.md`](../LOOKS.md) —— 四款外观与适用场景
@@ -24,7 +25,8 @@
 - [`release/UPLOAD-CHECKLIST.md`](release/UPLOAD-CHECKLIST.md) —— **仓库结构与发布规则（现行）**
 - [`release/RELEASE-CHECKLIST.md`](release/RELEASE-CHECKLIST.md) —— 正式包验收判据
 - [`release/PACKAGING-REPORT-2026-11-22.md`](release/PACKAGING-REPORT-2026-11-22.md) —— 2026-11-22 打包记录（历史；路径以本文为准）
-- [`releases/2026-11-29.md`](releases/2026-11-29.md) —— 最新研究快照（发行物未变）
+- [`releases/2026-12-01.md`](releases/2026-12-01.md) —— 最新研究快照（发行物未变）
+- [`releases/2026-11-29.md`](releases/2026-11-29.md) —— 上一版研究快照
 - [`releases/2026-11-27.md`](releases/2026-11-27.md) —— 上一版研究快照
 - [`releases/2026-11-26.md`](releases/2026-11-26.md) —— 上一版研究快照
 - [`releases/2026-11-24.md`](releases/2026-11-24.md) —— 上一版发行说明
