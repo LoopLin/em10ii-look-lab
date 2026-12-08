@@ -10,7 +10,7 @@
 1. 第一次来 → [`START-HERE.md`](START-HERE.md)（15 分钟：成像链长什么样、我们改过哪三处、文档按什么顺序读）
 2. 现在在做什么 → [`PLAN-MAP.md`](PLAN-MAP.md)（总目标 + 计划全景 + 计划纪律）
 3. 本周做哪几件 → [`STATUS.md`](STATUS.md) §10
-4. 某个子系统怎么工作 → [`notes/README.md`](notes/README.md)（9 页六段式知识库）
+4. 某个子系统怎么工作 → [`notes/README.md`](notes/README.md)（10 页六段式知识库）
 5. 哪些地址能动手 → [`map/LEDGER.md`](map/LEDGER.md)（22 条台账，`--run` 可复算）
 
 ---

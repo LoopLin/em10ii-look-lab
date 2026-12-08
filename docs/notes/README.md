@@ -9,6 +9,7 @@
 | [20-GUI](20-GUI.md) | GUI 数据块索引、图片格式、字体、调色板（含未找到的排除） | 部分 |
 | [30-UPDATER](30-UPDATER.md) | 卡更新器文件表、item 类型、目标区、约束 | 进行中 |
 | [40-COLOR](40-COLOR.md) | tone / 矩阵 / 12 色 / 六轴（本项目独有） | 有硬结论 |
+| [50-OSD-L1](50-OSD-L1.md) | OSD 三层栈、L1 与机身共用、平面/可见区、调色板、INFO 档位与键码 | 有真机结论（12-09） |
 | [FUNCTION-MAP](FUNCTION-MAP.md) | 自建函数/交叉引用索引（59,190 函数） | 可用 |
 | [../archive/INDEX.md](../archive/INDEX.md) | 旧文档 78 篇的去留索引（不搬文件） | 可用 |
 | [CAPABILITY](CAPABILITY.md) | 能力边界：能改 / 要真机 / 加不了 | 可用（12-05 重写） |
