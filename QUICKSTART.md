@@ -7,7 +7,7 @@
   生成与安装步骤见 [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md)，参数与复现见
   [`docs/color/EM102-LOOKS.md`](docs/color/EM102-LOOKS.md)。
   四步概览：① 本地生成 `FENYKL.BIN`；② 拷到卡根（exFAT/FAT32 均可，根目录即可）；
-  ③ 插卡开机，菜单第 12 页 `L. Film` → `Film` 选卷；④ 回原厂：菜单选 `Original`，或删掉卡根 `FENYKL.BIN` 再开机。
+  ③ 插卡开机，菜单第 12 页 `L. Film` → `Film` 选卷（选完切一次图片模式，左上/左下会显示当前卷名与品牌图）；④ 回原厂：菜单选 `Original`，或删掉卡根 `FENYKL.BIN` 再开机。
 - **路线 B（改固件，四档 V/N/M/P）**：下面是五步。
 
 前提：**Olympus E-M10 Mark II**，固件 **`E120 1400 0000 0000`**。其它机型/版本请直接停手，先看 [`SAFETY.md`](SAFETY.md)。
