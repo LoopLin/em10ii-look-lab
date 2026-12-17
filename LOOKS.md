@@ -1,5 +1,7 @@
 # 十一个外观 + 原厂（filmkit A15，current）
 
+> **2026-12-18 更新**：当前正式包为 **filmkit A16 v0.4.0**（见 [`docs/releases/2026-12-18.md`](docs/releases/2026-12-18.md)、[`docs/plugins/filmkit.md`](docs/plugins/filmkit.md)）。**A16 沿用本文 11 卷全部外观/规格参数，未改效果**，只更新自绘罐体与显示槽色；所以下表的离线误差、推荐 ISO、K 提示边界仍适用。A16 罐体归档见 [`docs/color/A16-CLOSURE-2026-12-18.md`](docs/color/A16-CLOSURE-2026-12-18.md)。
+
 > 当前适用：**卡上插件 A15 v0.3.1**（FOS 页面选卷）。旧版 12-09 的 EM102 十一卷拟合记录保留在 [`docs/color/EM102-LOOKS.md`](docs/color/EM102-LOOKS.md)、[`docs/color/em102-compare/`](docs/color/em102-compare/) 和 [`docs/archive/LOOKS-2026-12-09.md`](docs/archive/LOOKS-2026-12-09.md)，是上一代方法/数据，**不再代表当前上机参数**。
 >
 > 所有误差都是**离线模拟**的 CIEDE2000：把原厂 Muted JPEG 经拟合模型（tone + 3×3 矩阵 + B9 部分 HSL）重渲染，再与目标 LUT 在同一原图上的渲染比较。它不是真机测量，也不代表“相机照着模拟出片”。真机目前只有 Classic Neg 一张色卡实拍的色相方向观察；逐卷/全场景真机验收（A8）尚未做。想看每卷的实际拟合对比效果，见公开图集 [`docs/color/MUTED-FIT-GALLERY-2026-12-17.md`](docs/color/MUTED-FIT-GALLERY-2026-12-17.md)（11 张四行三联对比板，点击表末「对比板」可开全尺寸图）。
