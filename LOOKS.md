@@ -1,184 +1,41 @@
-# 十一卷速览（filmkit）
+# 十一个外观 + 原厂（filmkit A15，current）
 
-> 适用范围：**卡上插件路线**（`filmkit`，菜单 `L. Film` 里一行 `Film`，选中即换卷，不刷机）。
-> 旧固件路线（`patches/RELEASE_v1.patch` 改写影像风格第 2~5 项）那是另一件事，见本文最后一节。
+> 当前适用：**卡上插件 A15 v0.3.1**（FOS 页面选卷）。旧版 12-09 的 EM102 十一卷拟合记录保留在 [`docs/color/EM102-LOOKS.md`](docs/color/EM102-LOOKS.md)、[`docs/color/em102-compare/`](docs/color/em102-compare/) 和 [`docs/archive/LOOKS-2026-12-09.md`](docs/archive/LOOKS-2026-12-09.md)，是上一代方法/数据，**不再代表当前上机参数**。
 >
-> 误差口径：色卡 24 块的平均 ΔE00。**"模拟 vs LUT"= 拟合本身有多准；"真机 vs 模拟"= 相机有没有照着我们的模拟出片**。
-> 两者要分开看：前者是模型精度，后者是通道可信度。全量数据与四联原图见 [`docs/color/EM102-LOOKS.md`](docs/color/EM102-LOOKS.md)
-> 和 [`docs/color/em102-compare/`](docs/color/em102-compare/)。
-
-| 卷 | 品牌 | 模拟 vs LUT | 真机 vs 模拟 | 风格 | 适合 |
-|---|---|---|---|---|---|
-| 经典正片 | 富士 | 5.0 | 4.6 | 蓝绿压暗、红转橙、中等对比 | 街拍、建筑、克制的彩色 |
-| 经典负片 | 富士 | 8.5 | 5.0 | 阴影偏 teal、高光偏黄绿、强对比 | 阴天、室内、情绪片 |
-| 永恒（电影负片） | 富士 | 5.0 | 2.4 | 低对比、灰、柔和高光 | 视频感、人像、雨天 |
-| 维尔维亚 | 富士 | 6.5 | 5.7 | 高饱和、深绿、硬对比 | 风光、日落、需要冲击力 |
-| Ektachrome 100 VS | 柯达 | 5.1 | 2.3 | 偏青、冷调、通透 | 城市、水面、冷色题材 |
-| Ektar 100 | 柯达 | 2.8 | 3.8 | 高饱和中性、红偏橙、干净 | 通用、风光、产品 |
-| Elite Color 200 | 柯达 | 7.7 | 2.8 | 偏暖、低对比、轻微粉色 | 人像、日常、室内 |
-| Kodachrome 64 | 柯达 | 6.6 | 2.7 | 暖红、浓、暗部扎实 | 建筑、岩石、怀旧 |
-| Kodachrome 200 | 柯达 | 4.7 | 2.3 | 偏黄、宽容度高、颗粒感（未做颗粒） | 扫街、纪实 |
-| Portra 800 | 柯达 | 3.4 | 3.0 | 偏暖、柔、低对比、暗部亮 | 夜景、室内、人像 |
-| Portra 160 | 柯达 | 3.2 | 3.9 | 中性柔、肤色好、低饱和 | 人像、婚礼、阴天 |
-
-> 图源说明：四联图用的是我们自己拍的 23 张样片，只发布渲染结果，不发布原始 `ORF/JPG`；
-> 每张图里"LUT 参考"一栏是用公开 LUT 在我们样片上的离线渲染，LUT 文件本身不随仓库分发。
-
-> 读数提醒：**"真机 vs 模拟"普遍比"模拟 vs LUT"小**（2.3–5.7 vs 2.8–8.5），说明相机通道是忠实的，
-> 剩下的差距是模型表达力不够——高饱和、色相扭转强的卷（Velvia / Classic Neg）最明显。
-
-## 逐卷
-
-### 经典正片 · Classic Chrome（富士）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![经典正片](docs/color/em102-compare/thumbs/fuji_classic_chrome.jpg)
-
-*Classic Chrome (Fujifilm) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：蓝绿压暗、红转橙、中等对比
-- 适合：街拍、建筑、需要一点克制的彩色
-- 误差：模拟 vs LUT **5.0** ｜ 真机 vs 模拟 **4.6**（色卡 24 块平均 ΔE00）
-
-### 经典负片 · Classic Neg（富士）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![经典负片](docs/color/em102-compare/thumbs/fuji_classic_neg.jpg)
-
-*Classic Neg (Fujifilm) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：阴影偏 teal、高光偏黄绿、强对比
-- 适合：阴天、室内、情绪片
-- 误差：模拟 vs LUT **8.5** ｜ 真机 vs 模拟 **5.0**（色卡 24 块平均 ΔE00）
-
-### 永恒（电影负片） · Eterna（富士）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![永恒（电影负片）](docs/color/em102-compare/thumbs/fuji_eterna.jpg)
-
-*Eterna (Fujifilm) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：低对比、灰、柔和高光
-- 适合：视频感、人像、雨天
-- 误差：模拟 vs LUT **5.0** ｜ 真机 vs 模拟 **2.4**（色卡 24 块平均 ΔE00）
-
-### 维尔维亚 · Velvia（富士）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![维尔维亚](docs/color/em102-compare/thumbs/fuji_velvia.jpg)
-
-*Velvia (Fujifilm) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：高饱和、深绿、硬对比
-- 适合：风光、日落、需要冲击力
-- 误差：模拟 vs LUT **6.5** ｜ 真机 vs 模拟 **5.7**（色卡 24 块平均 ΔE00）
-
-### Ektachrome 100 VS（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Ektachrome 100 VS](docs/color/em102-compare/thumbs/kodak_Kodak_Ektachrome_100_VS.jpg)
-
-*Ektachrome 100 VS (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：偏青、冷调、通透
-- 适合：城市、水面、冷色题材
-- 误差：模拟 vs LUT **5.1** ｜ 真机 vs 模拟 **2.3**（色卡 24 块平均 ΔE00）
-
-### Ektar 100（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Ektar 100](docs/color/em102-compare/thumbs/kodak_Kodak_Ektar_100.jpg)
-
-*Ektar 100 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：高饱和中性、红偏橙、干净
-- 适合：通用、风光、产品
-- 误差：模拟 vs LUT **2.8** ｜ 真机 vs 模拟 **3.8**（色卡 24 块平均 ΔE00）
-
-### Elite Color 200（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Elite Color 200](docs/color/em102-compare/thumbs/kodak_Kodak_Elite_Color_200.jpg)
-
-*Elite Color 200 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：偏暖、低对比、轻微粉色
-- 适合：人像、日常、室内
-- 误差：模拟 vs LUT **7.7** ｜ 真机 vs 模拟 **2.8**（色卡 24 块平均 ΔE00）
-
-### Kodachrome 64（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Kodachrome 64](docs/color/em102-compare/thumbs/kodak_Kodak_Kodachrome_64.jpg)
-
-*Kodachrome 64 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：暖红、浓、暗部扎实
-- 适合：建筑、岩石、怀旧
-- 误差：模拟 vs LUT **6.6** ｜ 真机 vs 模拟 **2.7**（色卡 24 块平均 ΔE00）
-
-### Kodachrome 200（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Kodachrome 200](docs/color/em102-compare/thumbs/kodak_Kodak_Kodachrome_200.jpg)
-
-*Kodachrome 200 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：偏黄、宽容度高、颗粒感（未做颗粒）
-- 适合：扫街、纪实
-- 误差：模拟 vs LUT **4.7** ｜ 真机 vs 模拟 **2.3**（色卡 24 块平均 ΔE00）
-
-### Portra 800（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Portra 800](docs/color/em102-compare/thumbs/kodak_Kodak_Portra_800_2.jpg)
-
-*Portra 800 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：偏暖、柔、低对比、暗部亮
-- 适合：夜景、室内、人像
-- 误差：模拟 vs LUT **3.4** ｜ 真机 vs 模拟 **3.0**（色卡 24 块平均 ΔE00）
-
-### Portra 160（柯达）
-
-四联图从左到右：**原图 / LUT 参考 / 我们的模拟 / 相机直出**。图下英文是该图的自带说明。
-
-![Portra 160](docs/color/em102-compare/thumbs/kodak_Kodak_Portra_160_2.jpg)
-
-*Portra 160 (Kodak) — left to right: camera original, reference LUT, our simulation, and the real camera output with this stock loaded. Third panel label = simulation-vs-LUT ΔE00; fourth = camera-vs-simulation ΔE00.*
-
-- 风格：中性柔、肤色好、低饱和
-- 适合：人像、婚礼、阴天
-- 误差：模拟 vs LUT **3.2** ｜ 真机 vs 模拟 **3.9**（色卡 24 块平均 ΔE00）
-
-## 旧固件路线的四款
-
-`patches/RELEASE_v1.patch` 会改写影像风格菜单的第 2~5 项，那四款只在**刷固件**的路线下存在，
-与上面的 11 卷不是同一套参数：
-
-| 菜单第几项 | 视觉表现 | 适合 |
-|---|---|---|
-| 2 | 参考自彩色反转片的高饱和风格：红绿浓、阴影偏冷、对比中等偏高 | 风光、建筑 |
-| 3 | 参考自人像负片的柔和风格：低对比、肤色柔、暗部抬升、轻微偏洋红 | 人像、室内 |
-| 4 | 参考自复古纪实负片的风格：褪色、黄绿偏暖、暗部发闷、整体降饱和 | 街头、怀旧 |
-| 5 | 参考自清淡冷调正片的风格：低饱和、低反差、青绿偏冷、高光柔和 | 静物、阴雨 |
-
-> 旧路线的已知偏差：第 4、5 项高光比目标亮约 +20 码；第 2 项色度误差 ΔE00 ≈ 5.8。
-> 逐项真机数值见 `docs/STATUS.md` §3 与 `docs/analysis/acceptance-22.md`。
-
-## 自定义
-
-- 卡上路线：改 `tools/` 里的拟合参数（`build/em102_looks/params_r2/*.npz`）后重新生成 `FENYKL.BIN`，
-  生成/安装见 [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md)；
-- 固件路线：改 `patches/RELEASE_v1.patch` 对应字节，再跑 `tools/verify_release.py`，
-  然后按 `SAFETY.md` 上机验证。
+> 所有误差都是**离线模拟**的 CIEDE2000：把原厂 Muted JPEG 经拟合模型（tone + 3×3 矩阵 + B9 部分 HSL）重渲染，再与目标 LUT 在同一原图上的渲染比较。它不是真机测量，也不代表“相机照着模拟出片”。真机目前只有 Classic Neg 一张色卡实拍的色相方向观察；逐卷/全场景真机验收（A8）尚未做。
+
+## 当前上机表（页面上机顺序）
+
+| 顺序 | 卷 | 系 | 应用时写 ISO | 页面 K 提示 | 目标 LUT 的观感方向（描述性） | 验证 7 场景离线 ΔE00 | 留出 3 色卡离线 ΔE00 |
+|---:|---|---|---:|---:|---|---:|---:|
+| 0 | **Original** | 原厂 | 不写 | — | 原厂外观，原厂 HSL 表 | — | — |
+| 1 | Reala Ace | 富士 | LOW（≈100） | 5500 K | 均衡、克制的彩色负片，肤色/蓝绿自然 | 1.96 | 2.11 |
+| 2 | Provia | 富士 | LOW | 5500 K | 标准反转片，均衡、中等反差 | 1.89 | 2.00 |
+| 3 | Eterna | 富士 | 500 | 3200 K | 电影负片，低反差、柔和、安静 | 1.72 | 2.08 |
+| 4 | Classic Neg | 富士 | LOW | 5500 K | 强风格负片：红橙偏暖、蓝紫压暗、高对比与褪色并存 | 3.25 | 3.70 |
+| 5 | Classic Chrome | 富士 | **不写** | — | 复古纪实：蓝绿偏青、红转橙、克制饱和与中等反差 | 1.54 | 1.72 |
+| 6 | Pro Neg Hi | 富士 | **不写** | — | 人像负片方向，较结实、肤色柔和 | 2.20 | 2.37 |
+| 7 | Ektar 100 | 柯达 | LOW | 5500 K | 高饱和细颗粒彩色负片，红橙干净、对比鲜明 | 1.28 | 0.89 |
+| 8 | Elite Color 200 | 柯达 | 200 | 5500 K | 温和日常负片，略暖、柔和、轻微粉调 | 1.27 | 0.99 |
+| 9 | Ektachrome 100 VS | 柯达 | LOW | 5500 K | 高饱和反转片，冷/青蓝通透、反差清晰 | 3.16 | 2.83 |
+| 10 | Kodachrome 64 | 柯达 | **200**（用户指定） | 5500 K | 暖红、浓重、暗部扎实、经典彩色反转片 | 4.33 | 3.61 |
+| 11 | Kodachrome 200 | 柯达 | 200 | 5500 K | 较 K64 宽容/柔和、偏暖的彩色反转片（未做颗粒） | 2.70 | 2.58 |
+
+> 数字是选型阶段最终 L3c 模型在**固定验证 7 场景 / 完全留出 3 色卡**上的离线 ΔE00 均值（较公平的泛化读数）。选型后 A15 实际写入的是用全 23 场景重拟合的参数，其样本内误差更低，不与本表混比。训练/验证/色卡协议与 20 候选六层表见 [`docs/color/MUTED-FIT-20-2026-12-17.md`](docs/color/MUTED-FIT-20-2026-12-17.md)。均值小 ≠ 真机准；模型不含真实行门控/mask/尾 LUT，B9 幅度换算部分靠推理。
+>
+> “LOW（≈100）”是原型名义低 ISO 的映射，不同卷名义速度并不相同，但 A15 v0.3.1 目前统一映射到机内 LOW（真机实测约 ISO 100）；这是产品近似，不是声称 Kodachrome/Ektar/Eterna 真实底片速度相同。Classic Chrome、Pro Neg Hi 的原型无官方底片 ISO/WB 规格，按用户最终口径**不写设置**；Kodachrome 64 由用户指定按 ISO 200 上机。
+>
+> WB/K 只是页面提示，**插件不自动写任何色温数值**；需要匹配光型时请自己在机身设置 WB（或后续再做写入能力研究）。
+
+## 原型与规格依据（公开信息摘要，非授权/非官方合作）
+
+- Kodak Ektar 100、Elite Color 200、Ektachrome 100 VS、Kodachrome 64/200：日光型彩色片，厂商公开资料给 ISO 名义值；K64/K200 为 K-14 工艺反转片，Kodachrome 64 名义速度 64，**这里按用户决定上机写 ISO 200**，页面显示值见上表。
+- Fujifilm Reala Ace 名称源自 Fujicolor Superia Reala Ace 100（历史日本限定彩色负片）；Provia 为日光型标准反转片；Eterna 为电影负片（同系列 500T 为钨丝灯 3200 K 平衡，这里页面提示 3200 K，日光拍摄名义需 85 滤镜）；Classic Chrome 官方称不是现实底片；Classic Neg 官方未给唯一的现实底片原型，色温 5500 K 是创作性设定；Pro Neg Hi 无官方底片 ISO/WB 表。
+- 目标外观来自第三方 LUT 在我们样片上的离线渲染；**LUT 文件及其原始素材不随仓库分发**，拟合参数由本项目生成。名称仅作指代，与厂商无关。
+
+## 读数提醒
+
+- 目标 LUT 不是“胶片物理真值”。拟合误差大（Classic Neg、Kodachrome 64 等）说明模型对强色相扭转/高饱和的近似有限，不代表该卷在相机上一定这么偏；反之误差小也可能受 B9 幅度近似影响。
+- 当前 A15 对全部 11 卷都写入最终 tone + 矩阵 + B9 HSL 三轴表；B9 实际只有 7 条记录（r0,1,2,6,7,8,9）有效，详见 [`docs/color/B9-ARCHIVE-2026-12-16.md`](docs/color/B9-ARCHIVE-2026-12-16.md)。
+- 真机实拍 Classic Neg 观察（2026-12-17 单张）：ISO LOW、WB 原值 13，照片色相方向与离线 Classic Neg 目标的方向一致；无同场景原厂对照，仅作为方向性观察，不计逐卷验收通过。记录见 [`docs/color/A15-RELEASE-2026-12-17.md`](docs/color/A15-RELEASE-2026-12-17.md)。
+- 旧固件路线 `patches/RELEASE_v1.patch` 的四档是独立历史实验，与当前 11 卷无关，见 [`docs/releases/2026-11-24.md`](docs/releases/2026-11-24.md) 与旧版存档。

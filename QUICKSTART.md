@@ -1,89 +1,59 @@
-# QUICKSTART — 两条路线：卡上插件 / 固件补丁
+# 快速上手（current：filmkit A15 v0.3.1，2026-12-17）
 
-先确认你要走哪条：
+> 旧版（2026-12-09，仅 12-09 状态）存 [`docs/archive/QUICKSTART-2026-12-09.md`](docs/archive/QUICKSTART-2026-12-09.md)。本页讲当前测试状态；**本仓库不包含 BIN 或镜像**。
 
-- **路线 A（推荐，不刷机）**：卡上插件 `filmkit`，菜单里 `L. Film` 选卷，删一个文件就回原厂。
-  需要机器已装 fenykl loader；本仓库**不随发** `FENYKL.BIN`（tone 参数是从商业 LUT 拟合出的派生数据），
-  生成与安装步骤见 [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md)，参数与复现见
-  [`docs/color/EM102-LOOKS.md`](docs/color/EM102-LOOKS.md)。
-  四步概览：① 本地生成 `FENYKL.BIN`；② 拷到卡根（exFAT/FAT32 均可，根目录即可）；
-  ③ 插卡开机，菜单第 12 页 `L. Film` → `Film` 选卷（选完切一次图片模式，左上/左下会显示当前卷名与品牌图）；④ 回原厂：菜单选 `Original`，或删掉卡根 `FENYKL.BIN` 再开机。
-- **路线 B（改固件，四档 V/N/M/P）**：下面是五步。
+## 0. 先确认三件事
 
-前提：**Olympus E-M10 Mark II**，固件 **`E120 1400 0000 0000`**。其它机型/版本请直接停手，先看 [`SAFETY.md`](SAFETY.md)。
+1. 机型是 **Olympus E-M10 Mark II**，固件 **E120 1.4**（`E120 1400 0000 0000`）。其它机型/版本不要用。
+2. 相机已装 **fenykl loader**（卡根有 `FENYKL.BIN` 时开机加载；本仓库不发 loader）。
+3. 卡根有构建并归档好的插件 **`FENYKL.BIN`**（307,228 B，SHA-256 `88df0704…dd5832`）。不要改名，不要放子目录，不要动 `DCOLYMP/E1200001.BIN`。
 
-下面命令都在本包根目录执行；Windows 下把 `python` 换成你实际的解释器（3.9+）。
+> 完整体验（常驻 FOS 页面加速、切卷不闪、关页恢复原厂 HUD）需要配套固件 `E1209999.BIN` = 官方 stock + loader + 每帧 `gpi_flush` 跳板（`d44fa94c…`）。它是改写过的镜像，**不在本仓库发布**；普通用户不要自行刷写，先读 [`SAFETY.md`](SAFETY.md)。
 
-## 第 1 步：取官方包
+## 1. 开机与操作（真机已确认的界面）
 
-从官方渠道下载 E-M10 II 的固件更新包（版本 `E120 1400 0000 0000`），解出里面的：
+- 开机后按一下 **Fn1** 打开 FOS 页面（再按一下 Fn1 关闭；不是长按）。
+- **左 / 右**：在「全部 / 富士 / 柯达」分类间切换。
+- **上 / 下**：换卷（顶部小罐、左侧 12 个档位点会变；页面列出卷名与三行规格）。
+- **OK**：应用当前卷并退出。应用时按该卷规则**一次性写推荐 ISO**；随后读回校验并写日志。
+- **半按快门**：只退出，不应用当前浏览到的卷。
+- 页面显示当前卷的 **建议 K**（色温提示）与 **推荐 ISO / 当前 ISO**；**K 只是提示，需要你自己在机身里改 WB**。
+- 同一卷想重新套用推荐 ISO：再选它按一次 OK 即可（例如你刚才手动把 ISO 改了）。产品不做周期 hold/drift，不会每隔几秒抢回设置。
 
-```
-OLY_E_120_1400_0000_0000.BIN
-```
+## 2. 当前 12 个选项（原厂 + 11 卷）
 
-放到本包根目录。**不要**用任何第三方转包、网盘镜像或「已改好」的文件。
+| 顺序（页面） | 卷 | 应用时写的 ISO | 页面 K 提示 | 备注 |
+|---:|---|---:|---:|---|
+| 0 | Original（原厂） | 不写 | — | 回到原厂外观；不碰设置 |
+| 1 | Reala Ace | LOW（约为 ISO 100） | 5500 K | 富士 |
+| 2 | Provia | LOW | 5500 K | 富士 |
+| 3 | Eterna | 500 | 3200 K | 富士电影负片，日光需 85 滤镜；当前只在页面提示，不改 WB |
+| 4 | Classic Neg | LOW | 5500 K | 富士；官方未指定现实底片原型，色温为自由设定 |
+| 5 | Classic Chrome | **不写** | — | 富士官方称其不是现实底片；不改 ISO/WB |
+| 6 | Pro Neg Hi | **不写** | — | 官方未给底片 ISO/WB 规格；不改 ISO/WB |
+| 7 | Ektar 100 | LOW | 5500 K | 柯达 |
+| 8 | Elite Color 200 | 200 | 5500 K | 柯达 |
+| 9 | Ektachrome 100 VS | LOW | 5500 K | 柯达 |
+| 10 | Kodachrome 64 | 200 | 5500 K | 柯达；**用户指定按 ISO 200 上机，不按名义 64** |
+| 11 | Kodachrome 200 | 200 | 5500 K | 柯达 |
 
-## 第 2 步：校验 sha256
+> ISO 写入值：机内 `LOW` 对应设置值 2，真机实测约 ISO 100；`200/400/500/800/1600` 等直接写数值。WB 预设 id：钨丝灯 3000 K=1、荧光灯 4000 K=3、太阳光 5300 K=6、阴影 7500 K=8。**A15 不自动写 WB/Kelvin**——数值 Kelvin 与 WB 捕获写入都未验证。
 
-```bash
-python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" OLY_E_120_1400_0000_0000.BIN
-```
+## 3. 恢复
 
-必须输出：
+- **只停插件**：删除卡根 `FENYKL.BIN`，重启。loader 还在，但不再加载插件；不删原厂固件。
+- **恢复原厂外观**：打开页面选 Original 并 OK，再退出（若之前应用过某卷）；或直接删插件重启。
+- **回纯原厂固件**（装了配套跳板固件时）：把官方型号匹配的原厂包 `stock/...E120...BIN` 写到 `DCOLYMP\E1209999.BIN`，放在 FAT32 卡上走官方更新；**不要删 `E1200001.BIN`**。细节与风险以 [`SAFETY.md`](SAFETY.md) 和官方说明书为准。
+- **绝不格式化卡。** 日志 `FENYKL.LOG` 读后应归档到电脑再从卡上删除，避免多轮开机日志混在一起。
 
-```
-ff9d302318ecf6e06c0b31c181fc6a185e93623e819749db31cec7977fa92052
-```
+## 4. 这一步能期待什么、不能期待什么
 
-同时确认大小正好 **69,599,232 字节**：
+- 能：在机内切 11 套由离线拟合得到的 tone/矩阵/B9 HSL，页面即时换卷；看到当前 ISO 被按表写入并校验；WB 不被插件偷改。
+- 不能当已完成：11 卷逐卷观感验收、22 场景大面积实拍（A8 尚未做）；B9 名义幅度换算是推理近似；第一次应用 Classic Neg 实拍的色相方向与目标 LUT 一致，但不等于每卷、每个光线都对。
+- 遇到颜色“怪”：先确认页面当前卷（例如 Classic Neg 本身会把肤色/蓝绿改成强风格、对比高），再对比同一场景选择不同卷或 Original；记录卷名、ISO、WB 与日志，作为 A8 验收条目。
 
-```bash
-python -c "import os,sys;print(os.path.getsize(sys.argv[1]))" OLY_E_120_1400_0000_0000.BIN
-```
+## 5. 更多
 
-对不上就到此为止——补丁只对这一个字节版本有效。
-
-## 第 3 步：应用补丁
-
-```bash
-python tools/mkpatch.py OLY_E_120_1400_0000_0000.BIN \
-  --out E1209999.BIN \
-  --patch-file patches/RELEASE_v1.patch \
-  --expect-sha256 ff9d302318ecf6e06c0b31c181fc6a185e93623e819749db31cec7977fa92052
-```
-
-成功后会打印容器校验结果（signature / model / size%16 / header-trailer / additive checksum 全通过），并在当前目录生成 `E1209999.BIN`。
-
-参考值：产物 sha256 应为 `0b08a232cee544c5724e8ed661fcad97d75d1e9f9886229c30ea01d2280cafad`（与 `patches/RELEASE_v1.BIN.sim.json` 一致）。想先看会改哪些字节，加 `--dry-run`。
-
-> 这一步只在本地生成文件，不接触相机。
-
-## 第 4 步：拷到卡上
-
-1. 用读卡器打开存储卡（建议先备份 `DCIM/`）。
-2. 在**卡根目录**建一个名为 `DCOLYMP` 的文件夹（大写，拼写不要错）。
-3. 把 `E1209999.BIN` 拷进去，最终路径是：
-
-```
-<卡根>\DCOLYMP\E1209999.BIN
-```
-
-4. 安全弹出卡，插回相机。相机里**不要**再重命名、不要放到 `DCIM/` 下。
-
-## 第 5 步：开机验证
-
-1. 电量 ≥ 90%，接入电源，中途不断电。
-2. 开机，进菜单看色彩/风格相关选项：四档风格应显示为 `look-01 … look-04`（风格参考），而不是厂商预设名。
-3. 拍一张，看 JPEG 的影调与色彩是否落在预期范围；EXIF `UserComment` 里会有 `k=N` 标记（N = 档位）。
-4. 想回退：关机 → 取卡 → 删掉 `DCOLYMP\E1209999.BIN` → 走官方恢复流程（`SAFETY.md` 的「出问题怎么恢复」）。
-
-预期效果与三条已知限制（M/P 高光偏亮约 20 码、预览待真机确认、色度 ΔE00 ≤6）写在 [`README.md`](README.md) 里，验证时按那个基准看，不要按「完美复刻」的预期看。
-
-## 可选：核对产物
-
-```bash
-python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" E1209999.BIN
-```
-
-应为 `0b08a232cee544c5724e8ed661fcad97d75d1e9f9886229c30ea01d2280cafad`（`patches/RELEASE_v1.BIN.sim.json` 里记的就是这个值）。这一步只是自检，与刷不刷机无关——不同补丁产物不同，换补丁时以补丁自带的记录为准。
+- 11 卷误差与证据边界：[`LOOKS.md`](LOOKS.md)
+- 当前状态与未解项：[`docs/STATUS.md`](docs/STATUS.md)、[`docs/PLAN-MAP.md`](docs/PLAN-MAP.md)
+- 技术细节：[`docs/plugins/filmkit.md`](docs/plugins/filmkit.md)、[`docs/color/A15-RELEASE-2026-12-17.md`](docs/color/A15-RELEASE-2026-12-17.md)

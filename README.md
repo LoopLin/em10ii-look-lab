@@ -1,59 +1,59 @@
 # em10ii-look-lab
 
-Olympus E-M10 Mark II（固件 `E120 1400 0000 0000`）的**胶片模拟插件**：不改画质参数、不碰 ISP 公式，而是把"卷的色调"写进相机自己的 12 色 / tone 表里，再配一块自绘的取景界面。
+Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模拟实验。当前主线是一块卡根插件 **filmkit（FOS 页面）**：把拟合出来的 11 套外观写进相机自己的 tone 表、3×3 色彩矩阵与 B9 HSL 表，并在屏幕上用一块自绘取景页选卷、应用、退出。
 
-本项目与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，未获其授权或认可。文中提及的产品名称仅作指代性描述。本仓库**不包含任何官方固件、固件镜像、商业 LUT 或受版权保护的素材**。
+本项目与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，未获其授权或认可。文中提及的产品名称仅作指代性描述。本仓库**不包含**任何官方固件、固件镜像、loader、插件 BIN、商业 LUT 或原始相机照片。
 
-> 第一次来？先读 [`docs/START-HERE.md`](docs/START-HERE.md)（15 分钟）。
-> 想知道每个地址能不能动，看 [`docs/map/LEDGER.md`](docs/map/LEDGER.md)。
-> 想知道每条计划的完整状态与依赖，看 [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md)。
+> 新读者：先读本页与 [`QUICKSTART.md`](QUICKSTART.md) / [`SAFETY.md`](SAFETY.md)。
+> 文档唯一入口：[`docs/README.md`](docs/README.md)。本次更新说明：[`docs/releases/2026-12-17.md`](docs/releases/2026-12-17.md)。
 
 ---
 
-## 当前进度（截至 2026-12-09）
+## 当前进度（截至 2026-12-17）
 
-状态只有四个词：**已成立**（真机复现、有日志/照片）· **验证过**（真机跑通，但还缺一项确认）· **未证**（没验过，别当结论）· **暂停**（做过、按口径停了）。
+状态只有四个词：**已成立**（真机复现、有日志/照片或用户当场确认）· **验证过**（跑通但还缺一项确认）· **未证**（没验过，别当结论）· **暂停**（做过、按当前口径停了）。
 
 | 线 | 状态 | 一句话 | 证据在哪 |
 |---|---|---|---|
-| 插件安装 / 换卷 / 记忆 | **已成立** | 卡根放 `FENYKL.BIN` 即生效；拔卡即回原厂；选卷写进 `FENYKL.CFG`，重启恢复 | [`docs/STATUS.md`](docs/STATUS.md) |
-| 卷名信息卡（HUD） | **已成立** | 取景器左下显示品牌图 + 卷短名，切卷即更新 | [`docs/notes/50-OSD-L1.md`](docs/notes/50-OSD-L1.md) |
-| 12 色通道（B2 / B3） | **已成立** | 逐个色相扇区可改；饱和非线性饱和；噪声底 \|ΔC\|≈4 | [`docs/color/hsl-runtime.md`](docs/color/hsl-runtime.md) |
-| 固件补丁：EXIF 卷名（A3） | **暂停** | 钩子落在"开机拼 EXIF 模板"那一刻，插件 3 s 后才写槽 ⇒ 名字开机就定死 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md)（A3 行） |
-| 自绘货架页（A12） | **验证过** | INFO=0 纯画面能画（三色块真机可见）；长按 Fn1 开页、切卷按 OK 立即生效 | [`docs/releases/2026-12-09.md`](docs/releases/2026-12-09.md) |
-| └ 关页后角标恢复 | **未证** | HUD 库在"内容未变"时拒发（`EGLYPH`），隐藏后再发同样的内容不会显示 | 同上（未解项） |
-| 选卷真正切底层 | **已成立** | OK → 写 12 色 + tone → 半按一次刷新预览，画面当场变 | [`docs/releases/2026-12-09.md`](docs/releases/2026-12-09.md) |
-| `L. Fenykl → L.Film` 菜单入口 | **未证** | 入口还没做，现在只能长按 Fn1 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) A12 |
-| 常驻全屏界面（A13） | **未证** | 需要接管 info 面板的绘制入口；SDK 只给了 create/destroy | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) A13 |
-| 卷规格锁定（A14，ISO/WB 随卷） | **未证** | 前置是定位 ISO/WB 的可写入口 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) C11 |
-| 卷库 30–40 卷（A6） | **未证** | 现有 18 卷离线参数，需重拟合 + 实测 | [`LOOKS.md`](LOOKS.md) |
-| 22 场景验收（A8）/ 稳定性（A9） | **未证** | 插件版一次都没做过，是"成熟产品"的硬门槛 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
+| 插件加载 / 卸除 | **已成立** | 卡根放 `FENYKL.BIN`，开机由已安装的 fenykl loader 加载；删掉 BIN 重启即只停插件 | [`SAFETY.md`](SAFETY.md) |
+| FOS 自绘页面 v2 | **已成立** | Fn1 单击开/关；单罐 120×180；11 卷分类/换卷/档位点；OK 应用；修复缺字与三行重叠后用户确认正常 | [`docs/releases/2026-12-17.md`](docs/releases/2026-12-17.md) |
+| 常驻页面不闪 / 关页恢复原厂 HUD | **已成立** | 配套固件在 `gpi_flush` 加 5 字节跳板，每帧回调插件绘制；开页切卷不闪、关页恢复 | [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md) |
+| 11 卷最终外观（tone + 矩阵 + B9 HSL） | **验证过** | 逐卷参数已写入 A15 v0.3.1；Classic Neg 真机实拍色相方向与离线目标一致；其余卷与全部场景未逐一验收 | [`docs/color/A15-RELEASE-2026-12-17.md`](docs/color/A15-RELEASE-2026-12-17.md) |
+| 以原厂 Muted 为源重拟合（20 候选→11 上机） | **验证过** | 23 场景 + 3 张完全留出色卡；离线模拟 ΔE00 均值 6.42→2.36、色卡 5.89→2.48；不是真机读数 | [`docs/color/MUTED-FIT-20-2026-12-17.md`](docs/color/MUTED-FIT-20-2026-12-17.md) |
+| B9 每卷 HSL 表 | **已成立** | 3028 B 布局、12 条记录、mask 0x0FFF 效应、逐 record 色相窗口、H/S/L 标定均在真机多轮复现 | [`docs/color/B9-ARCHIVE-2026-12-16.md`](docs/color/B9-ARCHIVE-2026-12-16.md) |
+| └ B9 剩余未解项 | **暂停** | 用户定了不再补测：rec5/rec9 弱信号、mask 差异、尾 LUT、非 Muted 槽、除 rec0 外幅度标定 | 同上 backlog |
+| C11 设置读写：ISO / WB 预设 | **已成立** | ISO=设置 id 6，WB=id 9；真机逐档写→等落盘→读回→恢复；EXIF ISO 与 LightSource 随档位变化 | [`docs/color/C11-A14-CLOSEOUT-2026-12-17.md`](docs/color/C11-A14-CLOSEOUT-2026-12-17.md) |
+| C11：数值 Kelvin 自动写 / WB 捕获写入 | **未证** | 只探测了模拟器菜单；产品不自动写色温 | 同上重启清单 |
+| A14 卷规格锁定 | **验证过** | 选卷一次性写推荐 ISO；WB/K 只显示提示，绝不抢改用户手改；无原厂规格的卷不写设置 | [`docs/color/A14-GEAR-ISO-WB-FINAL-2026-12-17.md`](docs/color/A14-GEAR-ISO-WB-FINAL-2026-12-17.md) |
+| 逐卷外观真机验收（A8 22 场景） | **未证** | 计划中的下一步硬门槛：每卷/每场景人工评，出失败清单 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
+| B9 字段幅度名义换算 | **未证** | `dH/0.0014`、`dS×226/0.026`、`dL×92.2/0.015` 是推理近似，仅 rec0 有真机标定；过强/过淡先调系数 | [`docs/color/A15-RELEASE-2026-12-17.md`](docs/color/A15-RELEASE-2026-12-17.md) |
+| 固件 EXIF 卷名（A3）/ 触屏实验（A11） | **暂停** | 不在当前主线；A11 触屏实验冻结，未进插件 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
+| 罐体素材重做（A16） | **暂停** | 用户说不急，暂用旧素材 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
+| 任意 LUT → 补丁（A10） | **未证** | 未开工 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
 
-**最近一次更新**：2026-12-09（页面并入 filmkit、INFO=0 可画已证、选卷立即生效；关页角标恢复未解）。
-**当前产物**：插件 `FENYKL.BIN` 142,720 B，`sha256 175d1a19…`（每次构建的具体指纹见 `docs/releases/`）。
+**最近一次更新**：2026-12-17 14:00 左右（C11、A14 收尾；A15 v0.3.1 上卡并确认 FOS 正常；公开文档同步本轮成果）。
+
+**当前产物指纹（只用于核对，不在本仓库分发）**：
+
+| 产物 | 大小 | SHA-256 |
+|---|---:|---|
+| filmkit A15 v0.3.1 插件 `FENYKL.BIN` | 307,228 B | `88df0704ff7e077cf96055f1aa03bc9b1c78c07ae26a0e933529e15388dd5832` |
+| 配套固件 `E1209999.BIN`（官方 stock + loader + flush 跳板） | 69,599,232 B | `d44fa94c…`（完整值见内部归档；仓内不发布） |
+| 官方原厂 `E1200001.BIN` | — | **不要动** |
 
 ---
 
-## 这是什么 / 给谁用
+## 路线怎么选
 
-给 **E-M10 Mark II** 用户：想让机内直出接近某款胶片，又不想后期套 LUT 的人。
-
-- **适用**：固件 `E120 1400 0000 0000`（E120 1.4）的 E-M10 II
-- **不适用**：E-M10 III/IV、E-M5/E-M1 等其他机型（地址不同，刷了大概率变砖）
-- **它不是**：不是 RAW 处理器、不是"一键电影感"、不是万能滤镜商店
-
----
-
-## 两条路线怎么选
-
-| | **插件（推荐）** | 固件补丁 |
+| | **插件路线（主线）** | 固件路线（高风险，当前不面向普通用户） |
 |---|---|---|
-| 改动位置 | 只在 RAM（`FENYKL.BIN` 放卡根） | 动 flash 镜像（`DCOLYMP/E1209999.BIN`） |
-| 能做什么 | 换卷、改 12 色/tone、自绘界面、HUD 角标 | 插件做不到的（如 EXIF 卷名，目前暂停） |
-| 恢复 | 删掉 `FENYKL.BIN` 重启即可 | 写回官方固件包重刷 |
-| 风险 | 低（不动 flash） | 高（有变砖可能，务必先读 `SAFETY.md`） |
+| 改动位置 | 只在 RAM：卡根 `FENYKL.BIN` | flash 镜像 `DCOLYMP/E1209999.BIN` |
+| 现在能做什么 | 11 卷最终外观、FOS 页面、档位点、选卷应用、一次性写推荐 ISO | 给常驻 FOS 页面加每帧绘制跳板，解决闪烁；历史实验见 `docs/releases/` |
+| 前提 | 相机已装 fenykl loader；完整体验还要配套固件 | 必须整套配套固件在 FAT32 卡上走官方更新流程；本仓库不提供任何镜像 |
+| 恢复 | 删卡根 `FENYKL.BIN` 重启（只停插件）；回纯原厂需重装官方固件 | 把官方原厂固件写回 `DCOLYMP/E1209999.BIN` 再按官方流程重装 |
+| 风险 | 低（不动 flash） | 高：改动校验和与镜像字节，可能有变砖/失保风险 |
 
-绝大多数人只需要插件。固件这条路是为"必须改镜像"的功能准备的，当前处于暂停状态。
+**只支持 E-M10 Mark II 的 E120 1.4。** 其它机型或固件版本地址不同，不要套用。
 
 ---
 
@@ -61,31 +61,31 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000`）的**胶片模拟插件**
 
 | 目录 / 文件 | 内容 |
 |---|---|
-| `docs/` | 全部文档：`START-HERE`、计划图、证据、发布记录、逆向笔记 |
-| `patches/` | 固件补丁的构建脚本与说明（不含镜像） |
-| `tools/` | 构建、量化、镜像工具（纯 Python / shell） |
-| `research/` | 逆向过程记录（函数库、地址账本） |
-| `LOOKS.md` | 各胶卷的近似程度与已知偏差 |
-| `QUICKSTART.md` / `SAFETY.md` | 最短上手路径 / 出问题怎么救 |
+| [`QUICKSTART.md`](QUICKSTART.md) | 当前 A15 操作、安装前提、恢复 |
+| [`SAFETY.md`](SAFETY.md) | 支持范围、两条路线风险、回滚步骤 |
+| [`LOOKS.md`](LOOKS.md) | 11 卷最终外观：表、ISO/K 提示、离线误差与真机证据边界 |
+| [`docs/STATUS.md`](docs/STATUS.md) | 现行公开状态快照（顶部 12-17）；下方为保留的历史快照 |
+| [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) | 12-17 公开计划图：已完成 / 下一步 / 未证清单 |
+| [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md) | 插件用户说明与写入范围、跳板、恢复、局限 |
+| [`docs/color/`](docs/color/) | 色彩记录：新 A15/MUTED-FIT/C11-A14/B9 与旧 EM102 记录（旧记录标历史） |
+| [`docs/notes/70-FILMKIT.md`](docs/notes/70-FILMKIT.md) · [`80-SETTINGS.md`](docs/notes/80-SETTINGS.md) | 工程笔记：FOS/固件跳板/CJK/绘制性能；设置接口真机经验 |
+| [`docs/releases/`](docs/releases/) | 按日期的公开更新记录（最新 `2026-12-17.md`） |
+| `tools/` · `research/` · `patches/` | 早期离线拟合、固件补丁与逆向研究快照；新工具脚本未随本轮入仓 |
 
-**仓库里没有任何官方固件、固件镜像、商业 LUT 或受版权保护的照片素材。** 固件请自行从官方渠道获取。
-
----
-
-## 怎么构建 / 怎么装
-
-- **只用插件**：读 [`QUICKSTART.md`](QUICKSTART.md) 的「插件」一节（把 `FENYKL.BIN` 放到卡根，开机即生效）
-- **自己构建插件**：见 `docs/DEV-SCRIPTS.md`
-- **固件补丁**：读 `patches/` 与 [`SAFETY.md`](SAFETY.md)，并确认自己是固件 `E120 1400 0000 0000`
+**本仓库不含**：官方固件/镜像、fenykl loader、插件 BIN、`DCOLYMP` 内容、`FENYKL.CFG/LOG`、商业 LUT、相机原始照片。文中的 SHA-256 只是核对指纹，不是可下载文件。
 
 ---
 
-## 免责与边界
+## 当前已知限制（别当成全能成品）
 
-1. 与 OMDS / 富士 / 柯达无关，未获授权；名称仅作指代。
-2. 刷写第三方内容可能导致设备损坏、失去保修、数据丢失，**风险自负**，不提供担保。
-3. **改的是成像**：同一卷在不同 ISO / 白平衡下出片会不同（规格锁定尚未实现，见 A14）。
-4. **不做的**：不改 RAW、不做机内堆栈、不接管 MENU 菜单、不保证"完全等于某款胶片"。
+1. **不是所有卷都自动锁 ISO/WB**：只有有现实原型的卷给推荐 ISO；Classic Chrome、Pro Neg Hi 不写设置。Eterna 名义 EI 500 @ 3200 K；Kodachrome 64 由用户指定按 ISO 200 上机。
+2. **不自动写色温**：页面只显示建议 K（5500 K / 3200 K）作为手动参考；写数值 Kelvin 与 WB 捕获写入都未验证，因此 A15 不碰 WB。之前用户手动改过的 WB 会保留。
+3. **ISO 只写一次**：同一卷再按一次 OK 才会重新写推荐 ISO；不做周期抢回或漂移保持，用户随时可手动改。
+4. **外观是离线模型拟合**：11 卷参数来自原厂 Muted 源图与目标 LUT 的拟合，不是原厂 RAW 管线；模型不含真实行门控/mask/尾 LUT，B9 幅度换算是推理近似。
+5. **真机验收只有局部**：FOS 界面、B9 通道、C11 ISO/WB 接口、A14 单卷规格写回有真机证据；11 卷逐卷观感、所有场景与 B9 过强/过淡仍需 A8 逐卷人工验收。
+6. **首次开机一次错色未定位**：A15 早期曾出现橙标题/罐体变蓝绿，重启后消失；已记录观察项，不算已修复。
+7. 不提供已编译 BIN；需按内部归档/自行构建取得，且只适用于 E120 1.4。
+8. 与 OMDS / 富士 / 柯达无关联，未获授权；名称仅作指代。
 
 ---
 
@@ -93,9 +93,11 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000`）的**胶片模拟插件**
 
 | 想了解 | 去哪 |
 |---|---|
-| 15 分钟入门 | [`docs/START-HERE.md`](docs/START-HERE.md) |
-| 每个地址能不能动 | [`docs/map/LEDGER.md`](docs/map/LEDGER.md) |
+| 最短上手与操作 | [`QUICKSTART.md`](QUICKSTART.md) |
+| 恢复与风险 | [`SAFETY.md`](SAFETY.md) |
+| 11 卷与近似误差 | [`LOOKS.md`](LOOKS.md) |
+| 本次更新了什么 | [`docs/releases/2026-12-17.md`](docs/releases/2026-12-17.md) |
 | 计划全景与依赖 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
-| 每次改动的记录 | [`docs/releases/`](docs/releases/) |
-| 胶卷近似程度 | [`LOOKS.md`](LOOKS.md) |
-| 证据规则（什么算"成立"） | [`docs/EVIDENCE-RULES.md`](docs/EVIDENCE-RULES.md) |
+| 文档总入口 | [`docs/README.md`](docs/README.md) |
+| 证据规则 | [`docs/EVIDENCE-RULES.md`](docs/EVIDENCE-RULES.md) |
+| 旧 12-09 入口（历史） | [`docs/archive/README-2026-12-09.md`](docs/archive/README-2026-12-09.md) |
