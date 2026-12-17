@@ -34,3 +34,7 @@ looks_out/
 !docs/plugins/page-shots/*.jpg
 !docs/color/em102-compare/*.jpg
 !docs/color/em102-compare/thumbs/*.jpg
+
+# 例外：2026-12-17 Muted 源 11 卷拟合对比板（精选派生合成图）
+!docs/color/muted-fit-2026-12-17/*.jpg
+!docs/color/muted-fit-2026-12-17/thumbs/*.jpg

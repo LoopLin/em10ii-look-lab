@@ -1,6 +1,6 @@
 # color/ 索引（色彩数据与规格）
 
-> **2026-12-17 现行提示（优先于下方旧索引）**：当前上机 11 卷的拟合看 [`MUTED-FIT-20-2026-12-17.md`](MUTED-FIT-20-2026-12-17.md)，插件发布与验收看 [`A15-RELEASE-2026-12-17.md`](A15-RELEASE-2026-12-17.md)，卷规格定稿看 [`A14-GEAR-ISO-WB-FINAL-2026-12-17.md`](A14-GEAR-ISO-WB-FINAL-2026-12-17.md)，ISO/WB 真机结论与收尾看 [`C11-A14-CLOSEOUT-2026-12-17.md`](C11-A14-CLOSEOUT-2026-12-17.md)，B9 表归档看 [`B9-ARCHIVE-2026-12-16.md`](B9-ARCHIVE-2026-12-16.md) 与 [`win-native-probe.md`](win-native-probe.md)。下方“当前设计/现行规格”等是 2026-11 月底的旧阶段状态（四档常驻 HSL 固件路线已冻结/判死，详见根 README 与 PLAN-MAP）；大量 HSL-* 文档留作史料。
+> **2026-12-17 现行提示（优先于下方旧索引）**：当前上机 11 卷的拟合看 [`MUTED-FIT-20-2026-12-17.md`](MUTED-FIT-20-2026-12-17.md)，**公开对比板图集**看 [`MUTED-FIT-GALLERY-2026-12-17.md`](MUTED-FIT-GALLERY-2026-12-17.md)（11 张离线模拟对比板，目录 [`muted-fit-2026-12-17/`](muted-fit-2026-12-17/)），插件发布与验收看 [`A15-RELEASE-2026-12-17.md`](A15-RELEASE-2026-12-17.md)，卷规格定稿看 [`A14-GEAR-ISO-WB-FINAL-2026-12-17.md`](A14-GEAR-ISO-WB-FINAL-2026-12-17.md)，ISO/WB 真机结论与收尾看 [`C11-A14-CLOSEOUT-2026-12-17.md`](C11-A14-CLOSEOUT-2026-12-17.md)，B9 表归档看 [`B9-ARCHIVE-2026-12-16.md`](B9-ARCHIVE-2026-12-16.md) 与 [`win-native-probe.md`](win-native-probe.md)。下方“当前设计/现行规格”等是 2026-11 月底的旧阶段状态（四档常驻 HSL 固件路线已冻结/判死，详见根 README 与 PLAN-MAP）；大量 HSL-* 文档留作史料。
 
 > 54 份（不含本索引；这是本索引的维护口径——目录内实际 `.md` 共 102 份，含历史/一次性与归档件）。按用途分五组：当前设计 / 现行规格（可直接出包）/ 分析与推导（怎么算出来的）/ 颜色研究（2026-11-24/25）/ 读法建议。
 > 现行规格优先级：`look-spec-<look>.md` ＞ `look-spec-matrix.md` ＞ 其余；旧的 `looks-spec.md` 已归档到 `docs/archive/looks/`。

@@ -70,7 +70,7 @@
 
 1. [根 README](../README.md)（进度与产物首屏）→ [QUICKSTART](../QUICKSTART.md)（装/操作/恢复）→ [LOOKS](../LOOKS.md)（11 卷是什么）
 2. [2026-12-17 研究快照](releases/2026-12-17.md)（这一轮改了什么）
-3. [A15 发布记录](color/A15-RELEASE-2026-12-17.md)（11 卷表、证据口径）→ [MUTED-FIT-20](color/MUTED-FIT-20-2026-12-17.md)（离线拟合方法）→ [C11+A14 收尾](color/C11-A14-CLOSEOUT-2026-12-17.md)（卷规格与 ISO/WB）
+3. [A15 发布记录](color/A15-RELEASE-2026-12-17.md)（11 卷表、证据口径）→ [MUTED-FIT-20](color/MUTED-FIT-20-2026-12-17.md)（离线拟合方法）→ [公开对比板图集](color/MUTED-FIT-GALLERY-2026-12-17.md)（离线模拟展示，非真机成片）→ [C11+A14 收尾](color/C11-A14-CLOSEOUT-2026-12-17.md)（卷规格与 ISO/WB）
 4. [B9 归档](color/B9-ARCHIVE-2026-12-16.md)（HSL 表逆向与六项未解）
 5. [插件 filmkit](plugins/filmkit.md) → [70-FILMKIT](notes/70-FILMKIT.md)（工程/踩坑）→ [80-SETTINGS](notes/80-SETTINGS.md)（设置 API）
 6. 想动固件再读 [WORK-LAW](WORK-LAW.md)、[notes/README](notes/README.md)、[map/README](map/README.md)。

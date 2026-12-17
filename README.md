@@ -2,7 +2,7 @@
 
 Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模拟实验。当前主线是一块卡根插件 **filmkit（FOS 页面）**：把拟合出来的 11 套外观写进相机自己的 tone 表、3×3 色彩矩阵与 B9 HSL 表，并在屏幕上用一块自绘取景页选卷、应用、退出。
 
-本项目与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，未获其授权或认可。文中提及的产品名称仅作指代性描述。本仓库**不包含**任何官方固件、固件镜像、loader、插件 BIN、商业 LUT 或原始相机照片。
+本项目与 OM Digital Solutions、FUJIFILM、Eastman Kodak 无任何关联，未获其授权或认可。文中提及的产品名称仅作指代性描述。本仓库**不包含**任何官方固件、固件镜像、loader、插件 BIN、商业 LUT 或原始相机照片；公开展示只用筛选后的**派生对比合成图**（见 [`LOOKS.md`](LOOKS.md) 与 [`docs/color/MUTED-FIT-GALLERY-2026-12-17.md`](docs/color/MUTED-FIT-GALLERY-2026-12-17.md)）。
 
 > 新读者：先读本页与 [`QUICKSTART.md`](QUICKSTART.md) / [`SAFETY.md`](SAFETY.md)。
 > 文档唯一入口：[`docs/README.md`](docs/README.md)。本次更新说明：[`docs/releases/2026-12-17.md`](docs/releases/2026-12-17.md)。
@@ -31,7 +31,7 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模�
 | 罐体素材重做（A16） | **暂停** | 用户说不急，暂用旧素材 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
 | 任意 LUT → 补丁（A10） | **未证** | 未开工 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
 
-**最近一次更新**：2026-12-17 14:00 左右（C11、A14 收尾；A15 v0.3.1 上卡并确认 FOS 正常；公开文档同步本轮成果）。
+**最近一次更新**：2026-12-17 14:23（C11、A14 收尾；A15 v0.3.1 上卡并确认 FOS 正常；公开文档同步本轮成果；公开上机 11 卷精选拟合对比板图集，离线模拟图，新增 11 张全尺寸对比板 + 缩略图）。
 
 **当前产物指纹（只用于核对，不在本仓库分发）**：
 
@@ -64,6 +64,7 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模�
 | [`QUICKSTART.md`](QUICKSTART.md) | 当前 A15 操作、安装前提、恢复 |
 | [`SAFETY.md`](SAFETY.md) | 支持范围、两条路线风险、回滚步骤 |
 | [`LOOKS.md`](LOOKS.md) | 11 卷最终外观：表、ISO/K 提示、离线误差与真机证据边界 |
+| [`docs/color/MUTED-FIT-GALLERY-2026-12-17.md`](docs/color/MUTED-FIT-GALLERY-2026-12-17.md) | 公开拟合对比板图集：上机 11 卷各 1 张四行×三列（原厂 Muted / 目标 LUT / 本模型模拟），图在 `docs/color/muted-fit-2026-12-17/` |
 | [`docs/STATUS.md`](docs/STATUS.md) | 现行公开状态快照（顶部 12-17）；下方为保留的历史快照 |
 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) | 12-17 公开计划图：已完成 / 下一步 / 未证清单 |
 | [`docs/plugins/filmkit.md`](docs/plugins/filmkit.md) | 插件用户说明与写入范围、跳板、恢复、局限 |
@@ -72,7 +73,7 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模�
 | [`docs/releases/`](docs/releases/) | 按日期的公开更新记录（最新 `2026-12-17.md`） |
 | `tools/` · `research/` · `patches/` | 早期离线拟合、固件补丁与逆向研究快照；新工具脚本未随本轮入仓 |
 
-**本仓库不含**：官方固件/镜像、fenykl loader、插件 BIN、`DCOLYMP` 内容、`FENYKL.CFG/LOG`、商业 LUT、相机原始照片。文中的 SHA-256 只是核对指纹，不是可下载文件。
+**本仓库不含**：官方固件/镜像、fenykl loader、插件 BIN、`DCOLYMP` 内容、`FENYKL.CFG/LOG`、商业 LUT、拟合脚本/参数表、相机原始照片文件或未选样片。图片方面，历史旧路线四联图与页面截图保持不变，**本轮新增**经挑选的派生对比合成图：`docs/color/muted-fit-2026-12-17/` 内 11 张上机卷全尺寸对比板与 `thumbs/` 缩略图（离线模拟展示，非真机成片）。文中的 SHA-256 只是核对指纹，不是可下载文件。
 
 ---
 
@@ -96,6 +97,7 @@ Olympus E-M10 Mark II（固件 `E120 1400 0000 0000` / E120 1.4）的胶片模�
 | 最短上手与操作 | [`QUICKSTART.md`](QUICKSTART.md) |
 | 恢复与风险 | [`SAFETY.md`](SAFETY.md) |
 | 11 卷与近似误差 | [`LOOKS.md`](LOOKS.md) |
+| 直接看 11 卷的拟合对比图 | [`docs/color/MUTED-FIT-GALLERY-2026-12-17.md`](docs/color/MUTED-FIT-GALLERY-2026-12-17.md) |
 | 本次更新了什么 | [`docs/releases/2026-12-17.md`](docs/releases/2026-12-17.md) |
 | 计划全景与依赖 | [`docs/PLAN-MAP.md`](docs/PLAN-MAP.md) |
 | 文档总入口 | [`docs/README.md`](docs/README.md) |

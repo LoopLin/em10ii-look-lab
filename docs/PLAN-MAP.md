@@ -98,6 +98,6 @@ Caduceus 家族改官方固件、复用原厂 UI 加页/LOOKS.BIN 的路线；�
 | 最新进度与四态表 | [根 README](../README.md)、[日期发布记录](releases/2026-12-17.md) |
 | 怎么装/操作/恢复 | [QUICKSTART](../QUICKSTART.md)、[SAFETY](../SAFETY.md) |
 | 11 卷外观、参数依据 | [LOOKS](../LOOKS.md)、[A15 发布记录](color/A15-RELEASE-2026-12-17.md) |
-| 算法与离线拟合 | [MUTED-FIT-20](color/MUTED-FIT-20-2026-12-17.md)、[C11+A14 收尾](color/C11-A14-CLOSEOUT-2026-12-17.md) |
+| 算法与离线拟合、公开对比板 | [MUTED-FIT-20](color/MUTED-FIT-20-2026-12-17.md)、[公开对比板图集](color/MUTED-FIT-GALLERY-2026-12-17.md)、[C11+A14 收尾](color/C11-A14-CLOSEOUT-2026-12-17.md) |
 | 插件内部机制与经验 | [filmkit](plugins/filmkit.md)、[70-FILMKIT](notes/70-FILMKIT.md)、[80-SETTINGS](notes/80-SETTINGS.md) |
 | 旧版完整计划 | [PLAN-MAP 2026-12-09 归档](archive/PLAN-MAP-2026-12-09.md) |

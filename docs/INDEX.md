@@ -18,7 +18,8 @@
 |---|---|
 | [`../README.md`](../README.md) | 项目首屏：四态进度、两份核心产物、证据口径、限制 |
 | [`../QUICKSTART.md`](../QUICKSTART.md) / [`../SAFETY.md`](../SAFETY.md) | 安装/操作/停插件/恢复/已知风险 |
-| [`../LOOKS.md`](../LOOKS.md) | A15 11 卷外观：富士6+柯达5、选型离线误差、每卷 ISO/K 提示 |
+| [`../LOOKS.md`](../LOOKS.md) | A15 11 卷外观：富士6+柯达5、选型离线误差、每卷 ISO/K 提示；每行链到全尺寸对比板 |
+| [`color/MUTED-FIT-GALLERY-2026-12-17.md`](color/MUTED-FIT-GALLERY-2026-12-17.md) | 公开图集：上机 11 卷各 1 张离线模拟对比板（4 行×3 列），含选图口径与限制 |
 | [`PLAN-MAP.md`](PLAN-MAP.md) | 公开计划全景：完成项、A8 主线、依赖、暂停/判死 |
 | [`STATUS.md`](STATUS.md) | 顶部“现行公开快照 2026-12-17”四态表；下方全是旧工作记录 |
 | [`releases/2026-12-17.md`](releases/2026-12-17.md) | 本轮变更全记录：B9归档、固件跳板、FOS v2、C11/A14/A15 |
@@ -30,6 +31,7 @@
 |---|---|
 | [`color/A15-RELEASE-2026-12-17.md`](color/A15-RELEASE-2026-12-17.md) | A15 v0.3.1：11 卷最终表、字体/布局修复、真机验收记录与限制 |
 | [`color/MUTED-FIT-20-2026-12-17.md`](color/MUTED-FIT-20-2026-12-17.md) | Muted 源 L3c 离线拟合：20 卷/11 上机、数据、六层模型、结果与局限 |
+| [`color/muted-fit-2026-12-17/`](color/muted-fit-2026-12-17/) | 公开对比板图片目录：11 张全尺寸 JPEG（1924×2782）+ `thumbs/` 缩略图；只选上机 11 卷 |
 | [`color/A14-GEAR-ISO-WB-FINAL-2026-12-17.md`](color/A14-GEAR-ISO-WB-FINAL-2026-12-17.md) | 卷规格定稿推理记录：每卷 ISO 与原型平衡光 K 的来源/取舍 |
 | [`color/C11-A14-CLOSEOUT-2026-12-17.md`](color/C11-A14-CLOSEOUT-2026-12-17.md) | C11 ISO/WB 结论 + A14 定稿 + 两项重启清单 + 文件索引 |
 | [`color/B9-ARCHIVE-2026-12-16.md`](color/B9-ARCHIVE-2026-12-16.md) | B9 归档：表结构、mask、逐 record 映射、rec0 校准、六项未解 |
@@ -49,7 +51,7 @@
 | [`map/README.md`](map/README.md) | 固件地图索引（老中青混合；新结论优先看 notes 与 color） |
 | [`map/LEDGER.md`](map/LEDGER.md) | 对象级证据台账（早期互证口径；不等同于上市功能清单） |
 | [`color/EM102-LOOKS.md`](color/EM102-LOOKS.md) | 早期 18 卷重拟合（已被 12-17 Muted 源 11 卷上机方案取代，留作方法史料） |
-| [`color/em102-compare/`](color/em102-compare/) | 早期四联对比图目录（旧路线资料） |
+| [`color/em102-compare/`](color/em102-compare/) | 早期四联对比图目录（旧路线资料，已被 12-17 Muted 源图集取代，留作史料） |
 | [`plugins/page-shots/`](plugins/page-shots/) | 2026-12-09 页面示意（截图说明见其 README；当前 FOS v2 布局见 A15 文档） |
 | [`releases/2026-12-09.md`](releases/2026-12-09.md) | OSD 层自绘 GUI 阶段快照（顶部已标历史） |
 
